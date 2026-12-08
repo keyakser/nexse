@@ -20,6 +20,8 @@ def public_config(request: HttpRequest) -> JsonResponse:
             "operator_name": cfg["OPERATOR_NAME"],
             "contact_email": cfg["CONTACT_EMAIL"],
             "dataset_license": cfg["DATASET_LICENSE"],
+            "k_min_contributors": cfg["K_MIN_CONTRIBUTORS"],
+            "repository_url": cfg["REPOSITORY_URL"],
             "languages": [
                 {"code": c, "name": n, "rtl": c in settings.LANGUAGES_BIDI} for c, n in settings.LANGUAGES
             ],

@@ -12,17 +12,32 @@
 {$NEXSE_DOMAIN} {
 	encode zstd gzip
 
-	handle_path /static/* {
-		root * /data/app/static
-		file_server
-	}
-
-	handle {
+	# Django: API, admin, validator UI, static files of admin/validator.
+	@django path /api/* /admin/* /validate/* /accounts/*
+	handle @django {
 		reverse_proxy web:8000 {
 			header_up -X-Forwarded-For
 			header_up -X-Real-IP
 			header_up X-Forwarded-Proto {scheme}
 		}
+	}
+
+	handle_path /static/* {
+		root * /data/app/static
+		file_server
+	}
+
+	# Single-page app (built into /srv by frontend/Dockerfile).
+	handle {
+		root * /srv
+		@hashed path /assets/*
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		@shell path / /index.html /sw.js
+		header @shell Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+		header Permissions-Policy "microphone=(self), geolocation=(), camera=()"
 	}
 
 	header {

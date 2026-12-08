@@ -40,6 +40,7 @@ NEXSE = {
     # named before public launch ([LEGAL_REVIEW_NEEDED]).
     "OPERATOR_NAME": env("NEXSE_OPERATOR_NAME", "Nexşe community project"),
     "CONTACT_EMAIL": env("NEXSE_CONTACT_EMAIL", "info@kurdolingo.com"),
+    "REPOSITORY_URL": env("NEXSE_REPOSITORY_URL", "https://github.com/keyakser/nexse"),
     # One switch for the dataset licence. See docs/decisions/0004.
     "DATASET_LICENSE": env("NEXSE_DATASET_LICENSE", "CC-BY-SA-4.0"),
     "K_MIN_CONTRIBUTORS": int(env("NEXSE_K_MIN_CONTRIBUTORS", "3")),

@@ -1,0 +1,13 @@
+{
+  "name": "Nexşe",
+  "short_name": "Nexşe",
+  "description": "An open voice map of Kurdish, made by its speakers",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#1f5f5b",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

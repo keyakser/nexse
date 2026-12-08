@@ -16,7 +16,7 @@ jobs, and a mobile-first, offline-capable contributor app on cheap Android phone
 * **Database:** PostgreSQL 16 + PostGIS 3.4; `pg_trgm` for substring search on
   folded names.
 * **Jobs:** Celery with Redis (Redis runs without persistence; jobs are re-creatable).
-* **Frontend (milestone 2):** SvelteKit built as a static PWA, MapLibre GL,
+* **Frontend (milestone 2):** Svelte + Vite static PWA (see ADR 0007; SvelteKit was dropped), MapLibre GL,
   self-hosted fonts (Noto Sans / Noto Naskh Arabic or similar with full Kurdish
   Latin and Arabic coverage). Svelte keeps the first screen well under the 200 KB
   JS budget.

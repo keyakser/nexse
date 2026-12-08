@@ -22,6 +22,8 @@ RUN pip install -r requirements.txt && if [ "$DEV" = "1" ]; then pip install -r 
 
 COPY backend /app/backend
 COPY config /app/config
+COPY prompts /app/prompts
+COPY locales /app/locales
 WORKDIR /app/backend
 USER nexse
 

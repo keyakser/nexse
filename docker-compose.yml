@@ -64,7 +64,12 @@ services:
     command: ["celery", "-A", "config.celery", "worker", "--loglevel", "INFO"]
 
   caddy:
-    image: caddy:2
+    # Built from frontend/Dockerfile (SPA + Caddy). Prebuild with:
+    #   docker build -f frontend/Dockerfile -t nexse-frontend:local .
+    image: nexse-frontend:local
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
     ports:
       - "80:80"
@@ -72,7 +77,6 @@ services:
     environment:
       NEXSE_DOMAIN: ${NEXSE_DOMAIN:-localhost}
     volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - app-data:/data/app:ro
       - caddy-data:/data
     depends_on:

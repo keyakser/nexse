@@ -1,7 +1,13 @@
-# Only backend/ and config/ are needed in the image. Never send secrets or data.
+# Only what the images need. Never send secrets or data.
 *
 !backend/
 !config/
+!frontend/
+!locales/
+!prompts/
+!deploy/
+**/node_modules
+**/dist
 **/__pycache__
 **/*.pyc
 **/.pytest_cache
