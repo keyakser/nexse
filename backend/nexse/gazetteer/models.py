@@ -154,6 +154,7 @@ class NameSource(models.TextChoices):
     TEAM = "team", "Project team list"
     MODERATOR = "moderator", "Moderator"
     WIKIDATA = "wikidata", "Wikidata"
+    WIKTIONARY = "wiktionary", "Wîkîferheng (ku.wiktionary.org)"
 
 
 class NameStatus(models.TextChoices):
@@ -165,8 +166,9 @@ class NameStatus(models.TextChoices):
 class PlaceName(models.Model):
     """A Kurdish name for a province or district, with provenance.
 
-    Never invented or machine-translated: every row comes from OSM tags, a
-    list supplied by the project team, or a moderator.
+    Never invented or machine-translated: every row comes from OSM tags,
+    Wikidata or Wîkîferheng labels, a list supplied by the project team, or a
+    moderator.
     """
 
     province = models.ForeignKey(

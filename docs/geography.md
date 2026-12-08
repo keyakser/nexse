@@ -109,6 +109,15 @@ script, each with its source:
 * OpenStreetMap tags `name:ku`, `name:kmr` (Kurmanji), `name:ckb` (Sorani),
   `name:diq`, `name:zza` (Zazaki), imported by `import_osm_names`;
 * Wikidata labels `ku`, `ckb`, `diq` (CC0), imported by `import_wikidata_names`;
+* Wîkîferheng (ku.wiktionary.org, CC BY-SA 4.0) Kurmanji headwords in the
+  categories *Parêzgeh / Navçe / Bajar bi kurmancî*, imported by
+  `import_wiktionary_names`. An entry is matched to a unit through its
+  translation table (`{{W|tr|Dargeçit}}` → Kerboran); district entries that
+  link their province ("li parêzgeha [[Mêrdîn]]ê") break ties between districts
+  with the same name. Only unique matches are stored. A translation that clearly
+  names another place (Persian قدس is Iran's Qods district, but the "Quds" entry
+  is Jerusalem) rejects the match, unless the definition places the entry in
+  Kurdistan;
 * lists supplied by the project team;
 * moderators.
 
@@ -123,7 +132,9 @@ appear in the admin's **"missing Kurdish name"** queue.
 `import_wikidata_names` also stores the unit's Wikidata labels in Turkish,
 English, Arabic and Persian (`AdminUnit.display_names`, with `wikidata_id`). The
 map shows a place in the visitor's UI language: those labels for tr/en/ar/fa,
-the accepted Kurdish name for kmr/ckb/zza. If there is no name in the UI
+the accepted Kurdish name for kmr/ckb/zza (when a unit has several accepted
+names for one variety: moderator, then team list, then Wîkîferheng, then OSM,
+then Wikidata). If there is no name in the UI
 language, the Kurmanji name is shown, and the official name only when there is
 no Kurmanji name either. Only
 fixed admin words ("District", "ili", "محافظة" …) and bracketed notes ("(wılayet)")

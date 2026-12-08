@@ -18,6 +18,9 @@ be translated, and for place names on the map to follow the UI language.
   matched to our units by name; only exact matches are shown, Kurdish names are
   auto-accepted only on an exact match in the expected script, everything else
   waits for a moderator.
+* Kurmanji place names are taken from Wîkîferheng (ku.wiktionary.org, CC BY-SA
+  4.0, compatible with the dataset licence) and preferred over Wikidata labels;
+  each name keeps its source page in `source_ref`.
 * Corpus data (prompt sentences) remains human-written only. This decision
   covers the interface, not the dataset.
 

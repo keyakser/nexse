@@ -20,7 +20,7 @@ MAX_RESULTS = 100
 
 def _names(unit: AdminUnit) -> list[dict[str, str]]:
     return [
-        {"variety": n.variety.code, "script": n.script, "name": n.name}
+        {"variety": n.variety.code, "script": n.script, "name": n.name, "source": n.source}
         for n in unit.names.all()  # type: ignore[attr-defined]
     ]
 

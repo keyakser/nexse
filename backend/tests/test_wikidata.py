@@ -62,3 +62,60 @@ def test_localized_prefers_script():
         ],
     )
     assert out == {"en": "Erbil", "ckb": "ھەولێر", "kmr": "Hewlêr"}
+
+
+# --- Wîkîferheng -------------------------------------------------------------
+
+from nexse.gazetteer import wiktionary as wk  # noqa: E402
+
+KERBORAN = """== {{ziman|ku}} ==
+=== Serenav ===
+# {{navçe|ku}} Bajarokek e li [[parêzgeh]]a [[Mêrdîn]]ê li [[Bakurê Kurdistanê]].
+==== Werger ====
+* {{Z|tr}}: {{W+|tr|Dargeçit}}
+== {{ziman|tr}} ==
+* {{Z|tr}}: {{W|tr|Other}}
+"""
+
+QUDS = """== {{ziman|ku}} ==
+# {{f|ku|bajar}} Bajarek e ku hem [[Filistîn]] hem jî [[Îsraîl]] îddîa dikin.
+* {{Z|fa}}: {{W+|fa|قُدْس|tr=qods}}
+* {{Z|en}}: {{W+|en|Jerusalem}}
+"""
+
+
+def test_parse_entry_reads_only_the_kurmanji_section():
+    e = wk.parse_entry("Kerboran", KERBORAN, {"district"})
+    assert e and e.translations == {"tr": ["Dargeçit"]}
+    assert "Mêrdîn" in e.links
+    assert wk.parse_entry("کەرکووک", KERBORAN, set()) is None  # not a Kurmanji (Latin) headword
+    assert wk.parse_entry("X", "== {{ziman|en}} ==\nfoo", set()) is None
+
+
+def test_match_unique_with_province_tiebreak_and_conflicts():
+    e = wk.parse_entry("Kerboran", KERBORAN, {"district"})
+    a = wk.UnitKeys("tr.mardin.dargecit", frozenset({wd.norm("Dargeçit")}), "tr.mardin")
+    b = wk.UnitKeys("tr.x.dargecit", frozenset({wd.norm("Dargeçit")}), "tr.x")
+    assert wk.match([e], [a], "TR", ("district",)) == {a.id: e}
+    assert wk.match([e], [a, b], "TR", ("district",)) == {}  # ambiguous
+    assert wk.match([e], [a, b], "TR", ("district",), {"Mêrdîn": "tr.mardin"}) == {a.id: e}
+
+    q = wk.parse_entry("Quds", QUDS, {"town"})
+    qods = wk.UnitKeys(
+        "ir.tehran.qods",
+        frozenset({wd.norm("قدس")}),
+        "ir.tehran",
+        (("en", frozenset({wd.norm("Qods")})), ("fa", frozenset({wd.norm("قدس")}))),
+    )
+    assert wk.match([q], [qods], "IR", ("town",)) == {}  # Jerusalem, not Qods
+
+
+def test_localized_prefers_wiktionary_over_wikidata():
+    out = localized(
+        {},
+        [
+            {"variety": "kmr", "script": "latn", "name": "Erzîrom", "source": "wikidata"},
+            {"variety": "kmr", "script": "latn", "name": "Erzirom", "source": "wiktionary"},
+        ],
+    )
+    assert out["kmr"] == "Erzirom"

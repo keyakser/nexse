@@ -93,7 +93,7 @@ def _accepted_names(ids: list[str]) -> dict[str, list[dict[str, str]]]:
     )
     for n in q.select_related("variety"):
         out[n.province_id or n.district_id].append(
-            {"variety": n.variety.code, "script": n.script, "name": n.name}
+            {"variety": n.variety.code, "script": n.script, "name": n.name, "source": n.source}
         )
     return out
 
