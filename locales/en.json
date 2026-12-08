@@ -3,6 +3,8 @@
   "app.name": "Nexşe",
   "app.tagline": "An open voice map of Kurdish, made by its speakers",
   "nav.language": "Language",
+  "nav.theme_dark": "Dark mode",
+  "nav.theme_light": "Light mode",
   "nav.map": "Map",
   "nav.contribute": "Record your speech",
   "nav.about": "About",

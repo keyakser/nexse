@@ -41,7 +41,7 @@
     </defs>
     {#each view.shapes as s (s.id)}
       <path d={s.d} class="shape" class:pub={s.public} class:hot={hover === s.id}
-        style:fill={s.public ? `color-mix(in srgb, #ff5b1f ${Math.round(35 + s.t * 65)}%, #ffd9c7)` : undefined}
+        style:fill={s.public ? `color-mix(in srgb, #ff5b1f ${Math.round(35 + s.t * 65)}%, var(--map-low))` : undefined}
         onmouseenter={() => (hover = s.id)} onmouseleave={() => (hover = '')}
         onclick={() => s.public && navigate(`/map?unit=${s.id}`)} role="presentation"><title>{s.name}</title></path>
     {/each}
@@ -55,9 +55,9 @@
 
 <style>
   .mini { width: 100%; height: 100%; display: block; }
-  .shape { fill: #e6e6e6; stroke: #fff; stroke-width: 1.4; transition: fill 0.15s; }
+  .shape { fill: var(--map-hidden); stroke: var(--white); stroke-width: 1.4; transition: fill 0.15s; }
   .shape.pub { cursor: pointer; }
   .shape.hot { filter: brightness(0.92); }
   .halo { fill: rgba(255, 91, 31, 0.15); }
-  .skeleton { min-height: 280px; border-radius: 20px; background: linear-gradient(90deg, #eee, #f7f7f7, #eee); }
+  .skeleton { min-height: 280px; border-radius: 20px; background: linear-gradient(90deg, var(--paper-2), var(--soft), var(--paper-2)); }
 </style>

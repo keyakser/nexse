@@ -49,3 +49,13 @@ dependency). `components/MiniMap.svelte` draws the landing-page map as SVG
 from the public province endpoint. The woven waveform (`components/Weave.svelte`)
 is decorative and never decodes audio. The word map keeps the Okabe–Ito palette
 for colour-vision accessibility.
+
+### Dark mode
+
+Colours are tokens in `src/app.css`. The dark theme redefines the same tokens:
+`--white` is the card surface and `--ink` the text colour, so components need no
+dark-specific rules. Text on orange uses `--on-accent`, which is the same in both
+themes. With no saved choice the system setting applies (pure CSS, so there is no
+flash). The top-bar toggle saves `nexse.theme` in localStorage, and choosing the
+system's own theme clears it again. MapLibre can't read CSS, so `Map.svelte`
+reads the `--map-*` tokens with `cssVar()` and repaints when the theme changes.

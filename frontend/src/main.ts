@@ -13,6 +13,9 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { initI18n } from './lib/i18n.svelte';
 import { loadConfig } from './lib/config.svelte';
+import { initTheme } from './lib/theme.svelte';
+
+initTheme();
 
 void loadConfig();
 void initI18n().then(() => {

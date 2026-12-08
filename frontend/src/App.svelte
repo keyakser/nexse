@@ -5,6 +5,7 @@
   import { config } from './lib/config.svelte';
   import { auth, refreshMe } from './lib/auth.svelte';
   import Icon from './components/Icon.svelte';
+  import { isDark, toggleTheme } from './lib/theme.svelte';
   import Landing from './routes/Landing.svelte';
   import Contribute from './routes/Contribute.svelte';
   import Withdraw from './routes/Withdraw.svelte';
@@ -88,6 +89,9 @@
           {#each UI_LANGS as l (l)}<option value={l} lang={l}>{NAMES[l]}</option>{/each}
         </select>
       </label>
+      <button class="tile theme" type="button" aria-pressed={isDark()} aria-label={isDark() ? t('nav.theme_light') : t('nav.theme_dark')} title={isDark() ? t('nav.theme_light') : t('nav.theme_dark')} onclick={toggleTheme}>
+        <Icon name={isDark() ? 'sun' : 'moon'} size={18} />
+      </button>
       {#if auth.me.authenticated}
         <a class="who" href="/account" aria-label={t('nav.account')} aria-current={here('/account')}>
           <span class="avatar" aria-hidden="true">{auth.me.display_name?.slice(0, 1)}</span>
@@ -195,7 +199,7 @@
 
 <style>
   .shell { min-height: 100vh; display: flex; flex-direction: column; }
-  .top { position: sticky; top: 0; z-index: 30; background: rgba(242, 242, 242, 0.88); backdrop-filter: blur(12px); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem; padding: 0.9rem 1.5rem; }
+  .top { position: sticky; top: 0; z-index: 30; background: var(--top-bg); backdrop-filter: blur(12px); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.5rem; padding: 0.9rem 1.5rem; }
   .brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--ink); }
   .logo { width: 46px; height: 46px; border-radius: 15px; background: var(--orange-grad); display: grid; place-items: center; box-shadow: 0 8px 18px -8px rgba(255, 91, 31, 0.7); }
   .logo svg { width: 26px; height: 26px; }
@@ -218,6 +222,8 @@
   .who-name { font-weight: 600; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who-role { font-size: 0.78rem; color: var(--muted); }
   .rec { min-height: 46px; }
+  .theme { width: 46px; height: 46px; padding: 0; min-height: 0; border: 0; border-radius: 16px; }
+  .theme:hover:not(:disabled) { background: var(--white); color: var(--madder); }
   .menu-btn { display: none; border: 0; padding: 0; min-height: 0; background: var(--white); color: var(--ink); }
   .menu-btn:hover:not(:disabled) { background: var(--white); color: var(--madder); }
 
@@ -226,7 +232,7 @@
   .rail-group { display: flex; flex-direction: column; gap: 0.7rem; }
   .rail-item { width: 52px; height: 52px; border-radius: 17px; background: var(--white); color: var(--ink-2); display: grid; place-items: center; box-shadow: var(--shadow-sm); position: relative; transition: transform 0.12s, color 0.12s; }
   .rail-item:hover { color: var(--madder); transform: translateY(-1px); }
-  .rail-item[aria-current='page'] { background: var(--orange-grad); color: var(--white); box-shadow: 0 10px 20px -8px rgba(255, 91, 31, 0.7); }
+  .rail-item[aria-current='page'] { background: var(--orange-grad); color: var(--on-accent); box-shadow: 0 10px 20px -8px rgba(255, 91, 31, 0.7); }
   .rail-item::after { content: attr(data-tip); position: absolute; inset-inline-start: calc(100% + 10px); top: 50%; transform: translateY(-50%); background: var(--ink); color: var(--white); font-size: 0.8rem; font-weight: 600; padding: 0.3rem 0.6rem; border-radius: 8px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.12s; z-index: 5; }
   .rail-item:hover::after, .rail-item:focus-visible::after { opacity: 1; }
 

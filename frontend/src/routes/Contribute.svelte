@@ -405,7 +405,7 @@
   .prompt .text { font-size: 1.6rem; margin-block: 0.3rem; }
   .prompt img { max-inline-size: 100%; max-block-size: 14rem; border-radius: 8px; }
   .consent { max-block-size: 22rem; overflow-y: auto; white-space: pre-line; }
-  .token code { font-size: 0.95rem; word-break: break-all; background: #f0ede6; padding: 0.4rem; border-radius: 6px; display: block; }
+  .token code { font-size: 0.95rem; word-break: break-all; background: var(--soft); padding: 0.4rem; border-radius: 6px; display: block; }
   .short { max-inline-size: 6rem; }
   fieldset { border: 0; padding: 0; margin: 1rem 0; }
   .finish { margin-top: 1rem; }

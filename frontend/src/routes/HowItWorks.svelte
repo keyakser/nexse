@@ -48,7 +48,7 @@
   .timeline { list-style: none; padding: 0; margin: 2.5rem 0; counter-reset: s; }
   .timeline li { counter-increment: s; position: relative; padding-inline-start: 4rem; padding-bottom: 1.8rem; border-inline-start: 2px solid var(--line); margin-inline-start: 1.2rem; }
   .timeline li:last-child { border-color: transparent; }
-  .timeline li::before { content: counter(s); position: absolute; inset-inline-start: -1.3rem; top: -0.2rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--madder); color: var(--white); display: grid; place-items: center; font: 600 1.1rem var(--serif); }
+  .timeline li::before { content: counter(s); position: absolute; inset-inline-start: -1.3rem; top: -0.2rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--madder); color: var(--on-accent); display: grid; place-items: center; font: 600 1.1rem var(--serif); }
   .timeline h2 { font-size: 1.35rem; margin: 0 0 0.3rem; }
   .timeline p { margin: 0; color: var(--ink-2); }
   section { margin-top: 3rem; }

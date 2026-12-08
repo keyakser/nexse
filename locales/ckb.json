@@ -3,6 +3,8 @@
   "app.name": "Nexşe",
   "app.tagline": "نەخشەیەکی دەنگیی کراوەی کوردی، کە ئاخێوەرانی خۆی دروستی دەکەن",
   "nav.language": "زمان",
+  "nav.theme_dark": "دۆخی تاریک",
+  "nav.theme_light": "دۆخی ڕووناک",
   "nav.map": "نەخشە",
   "nav.contribute": "قسەکانت تۆمار بکە",
   "nav.about": "دەربارە",

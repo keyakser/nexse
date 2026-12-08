@@ -3,6 +3,8 @@
   "app.name": "Nexşe",
   "app.tagline": "نقشهٔ صوتی آزاد زبان کردی، ساخته‌شده به دست گویشورانش",
   "nav.language": "زبان",
+  "nav.theme_dark": "حالت تیره",
+  "nav.theme_light": "حالت روشن",
   "nav.map": "نقشه",
   "nav.contribute": "صدایتان را ضبط کنید",
   "nav.about": "دربارهٔ ما",

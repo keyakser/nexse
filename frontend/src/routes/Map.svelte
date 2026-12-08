@@ -7,11 +7,13 @@
     type Spellings, type UnitDetail, type WordMap,
   } from '../lib/api';
   import { i18n, pick, placeName, t } from '../lib/i18n.svelte';
+  import { cssVar, isDark } from '../lib/theme.svelte';
   import UnitPanel from '../components/UnitPanel.svelte';
 
   // Okabe–Ito: distinguishable with common colour-vision deficiencies.
   const PALETTE = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00', '#F0E442', '#000000'];
-  const HIDDEN_FILL = '#e3e3e3';
+  // Theme-dependent map colours come from CSS tokens (MapLibre can't read CSS).
+  const hiddenFill = () => cssVar('--map-hidden') || '#e3e3e3';
   const TAGS = ['phonological', 'lexical', 'morphological', 'syntactic', 'orthographic'];
 
   let container: HTMLDivElement;
@@ -149,7 +151,8 @@
   function groupColor(id: number | null): string {
     if (id === null || !wordmap) return '#8a8f8c';
     const i = wordmap.groups.findIndex((g) => g.id === id);
-    return PALETTE[i % PALETTE.length];
+    const c = PALETTE[i % PALETTE.length];
+    return c === '#000000' && isDark() ? '#f2f2f2' : c;
   }
 
   async function paintWordmap() {
@@ -160,7 +163,7 @@
     const expr = ['match', ['get', 'id'], ...[...colors].flat(), 'rgba(0,0,0,0)'] as never;
     const has = colors.size > 0;
     map.setPaintProperty('district-fill', 'fill-color', has ? expr : 'rgba(0,0,0,0)');
-    map.setPaintProperty('province-fill', 'fill-color', has ? (['match', ['get', 'id'], ...[...colors].flat(), HIDDEN_FILL] as never) : HIDDEN_FILL);
+    map.setPaintProperty('province-fill', 'fill-color', has ? (['match', ['get', 'id'], ...[...colors].flat(), hiddenFill()] as never) : hiddenFill());
     map.setFilter('district-fill', ['in', ['get', 'id'], ['literal', districtUnits]] as never);
   }
 
@@ -171,9 +174,22 @@
     map.setFilter('district-fill', null);
   }
 
+  // Repaint when the theme changes.
+  $effect(() => {
+    void isDark();
+    untrack(() => {
+      if (!map?.getLayer('province-fill')) return;
+      if (map.getLayer('bg')) map.setPaintProperty('bg', 'background-color', cssVar('--map-bg'));
+      for (const id of ['province-line', 'district-line']) map.setPaintProperty(id, 'line-color', cssVar('--map-line'));
+      for (const id of ['province-selected', 'district-selected', 'kri-line']) map.setPaintProperty(id, 'line-color', cssVar('--ink'));
+      if (mode === 'word' && wordmap) void paintWordmap();
+      else resetPaint();
+    });
+  });
+
   function choropleth() {
     return ['case', ['get', 'public'],
-      ['interpolate', ['linear'], ['get', 'contributors'], 3, '#ffc9ae', 30, '#e2470f'], HIDDEN_FILL] as never;
+      ['interpolate', ['linear'], ['get', 'contributors'], 3, '#ffc9ae', 30, '#e2470f'], hiddenFill()] as never;
   }
   function districtChoropleth() {
     return ['case', ['get', 'public'],
@@ -239,7 +255,7 @@
       const style: StyleSpecification | string = stats.basemap_style_url || {
         version: 8,
         sources: {},
-        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f2f2f2' } }],
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': cssVar('--map-bg') || '#f2f2f2' } }],
       };
       map = new maplibregl.Map({
         container,
@@ -260,12 +276,12 @@
         map.addSource('districts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
         map.addSource('kri', { type: 'geojson', data: new URL('/api/v1/map/kri', location.origin).href });
         map.addLayer({ id: 'province-fill', type: 'fill', source: 'provinces', paint: { 'fill-color': choropleth(), 'fill-opacity': 0.85 } });
-        map.addLayer({ id: 'province-line', type: 'line', source: 'provinces', paint: { 'line-color': '#ffffff', 'line-width': 1 } });
+        map.addLayer({ id: 'province-line', type: 'line', source: 'provinces', paint: { 'line-color': cssVar('--map-line'), 'line-width': 1 } });
         map.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', paint: { 'fill-color': districtChoropleth(), 'fill-opacity': 0.9 } });
-        map.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': '#ffffff', 'line-width': 0.6 } });
-        map.addLayer({ id: 'province-selected', type: 'line', source: 'provinces', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': '#161616', 'line-width': 3 } });
-        map.addLayer({ id: 'district-selected', type: 'line', source: 'districts', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': '#161616', 'line-width': 3 } });
-        map.addLayer({ id: 'kri-line', type: 'line', source: 'kri', layout: { visibility: 'none' }, paint: { 'line-color': '#161616', 'line-width': 2, 'line-dasharray': [2, 2] } });
+        map.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': cssVar('--map-line'), 'line-width': 0.6 } });
+        map.addLayer({ id: 'province-selected', type: 'line', source: 'provinces', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': cssVar('--ink'), 'line-width': 3 } });
+        map.addLayer({ id: 'district-selected', type: 'line', source: 'districts', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': cssVar('--ink'), 'line-width': 3 } });
+        map.addLayer({ id: 'kri-line', type: 'line', source: 'kri', layout: { visibility: 'none' }, paint: { 'line-color': cssVar('--ink'), 'line-width': 2, 'line-dasharray': [2, 2] } });
         map.on('click', (e) => {
           const hits = map!.queryRenderedFeatures(e.point, { layers: ['district-fill', 'province-fill'] });
           const d = hits.find((h) => h.layer.id === 'district-fill' && h.properties.public);
@@ -403,7 +419,7 @@
         {/if}
         <div class="legend" aria-hidden="true">
           <span class="swatch scale"></span>{t('map.legend_speakers')}
-          <span class="swatch" style:background={HIDDEN_FILL}></span>{t('map.legend_hidden', { k: stats?.k ?? 3 })}
+          <span class="swatch" style:background="var(--map-hidden)"></span>{t('map.legend_hidden', { k: stats?.k ?? 3 })}
         </div>
       {/if}
     {:else}
@@ -460,7 +476,7 @@
   table { width: 100%; border-collapse: collapse; }
   td { padding: 0.25rem 0.3rem; border-bottom: 1px solid var(--line); }
   .form { font-weight: 600; }
-  :global(.map-label) { background: rgba(255, 255, 255, 0.85); border: 0; border-radius: 4px; padding: 0 0.3rem; min-height: 0; font-size: 0.72rem; color: var(--muted); cursor: default; white-space: nowrap; }
+  :global(.map-label) { background: var(--map-label-bg); color: var(--ink); border: 0; border-radius: 4px; padding: 0 0.3rem; min-height: 0; font-size: 0.72rem; color: var(--muted); cursor: default; white-space: nowrap; }
   :global(.map-label.public) { color: var(--fg); font-weight: 700; cursor: pointer; }
   @media (max-width: 52rem) {
     .layout { grid-template-columns: 1fr; height: auto; }

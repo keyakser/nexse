@@ -3,6 +3,8 @@
   "app.name": "Nexşe",
   "app.tagline": "خريطة صوتية مفتوحة للغة الكردية، يصنعها متحدثوها",
   "nav.language": "اللغة",
+  "nav.theme_dark": "الوضع الداكن",
+  "nav.theme_light": "الوضع الفاتح",
   "nav.map": "الخريطة",
   "nav.contribute": "سجّل كلامك",
   "nav.about": "حول المشروع",
