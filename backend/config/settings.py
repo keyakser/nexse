@@ -82,6 +82,8 @@ TIME_ZONE = "UTC"
 USE_TZ = True
 
 INSTALLED_APPS = [
+    # First, so its admin/base_site.html and admin/index.html (theme, dashboard) win.
+    "nexse.core",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -91,7 +93,6 @@ INSTALLED_APPS = [
     "django.contrib.gis",
     "django.contrib.postgres",
     "rest_framework",
-    "nexse.core",
     "nexse.gazetteer",
     "nexse.prompts",
     "nexse.contributions",

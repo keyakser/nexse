@@ -7,7 +7,7 @@ here at all: operators do not need them to run the project.
 from django.contrib import admin, messages
 
 from nexse.contributions import disclosure, services
-from nexse.contributions.models import Contributor, Recording, Suggestion
+from nexse.contributions.models import Contributor, Recording, Suggestion, WithdrawalTombstone
 from nexse.core.admin_audit import AuditedAdmin, log
 
 
@@ -95,3 +95,22 @@ class SuggestionAdmin(AuditedAdmin, admin.ModelAdmin):
 
     def has_add_permission(self, request):  # type: ignore[no-untyped-def]
         return False
+
+
+class _ReadOnly(admin.ModelAdmin):
+    def has_add_permission(self, request):  # type: ignore[no-untyped-def]
+        return False
+
+    def has_change_permission(self, request, obj=None):  # type: ignore[no-untyped-def]
+        return False
+
+    def has_delete_permission(self, request, obj=None):  # type: ignore[no-untyped-def]
+        return False
+
+
+@admin.register(WithdrawalTombstone)
+class WithdrawalTombstoneAdmin(_ReadOnly):
+    """Ids only: kept so withdrawn recordings never re-enter a release."""
+
+    list_display = ["recording_id", "withdrawn_at"]
+    date_hierarchy = "withdrawn_at"

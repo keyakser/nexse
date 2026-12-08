@@ -6,7 +6,7 @@ from django.contrib import admin, messages
 from django.shortcuts import redirect, render
 from django.urls import path
 
-from nexse.core.admin_audit import log
+from nexse.core.admin_audit import AuditedAdmin, log
 from nexse.prompts.importer import PromptImportError, activate_set, import_prompt_set
 from nexse.prompts.models import Concept, FreeSpeechTopic, PictureAsset, Prompt, PromptSet
 
@@ -31,7 +31,7 @@ class PromptInline(admin.TabularInline):
 
 
 @admin.register(PromptSet)
-class PromptSetAdmin(admin.ModelAdmin):
+class PromptSetAdmin(AuditedAdmin, admin.ModelAdmin):
     list_display = ["variety", "version", "status", "prompt_count", "imported_at"]
     list_filter = ["variety", "status"]
     readonly_fields = ["source_file", "source_checksum_sha256", "imported_at", "status"]
@@ -84,6 +84,16 @@ class PromptSetAdmin(admin.ModelAdmin):
         queryset.update(status=PromptSet.Status.RETIRED)
 
 
-admin.site.register(Concept)
-admin.site.register(PictureAsset)
-admin.site.register(FreeSpeechTopic)
+@admin.register(Concept)
+class ConceptAdmin(AuditedAdmin, admin.ModelAdmin):
+    search_fields = ["code"]
+
+
+@admin.register(PictureAsset)
+class PictureAssetAdmin(AuditedAdmin, admin.ModelAdmin):
+    pass
+
+
+@admin.register(FreeSpeechTopic)
+class FreeSpeechTopicAdmin(AuditedAdmin, admin.ModelAdmin):
+    pass

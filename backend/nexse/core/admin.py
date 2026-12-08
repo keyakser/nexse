@@ -60,4 +60,4 @@ class AuditLogAdmin(admin.ModelAdmin):
 
 admin.site.site_header = "Nexşe administration"
 admin.site.site_title = "Nexşe admin"
-admin.site.index_title = "Administration (translation status: /admin/translations/)"
+admin.site.index_title = "Dashboard"

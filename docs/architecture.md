@@ -107,3 +107,16 @@ lists are YAML files in `config/`.
 ## Decisions
 
 See [docs/decisions](decisions/).
+
+## Admin dashboard
+
+`/admin/` opens on a dashboard (`nexse/core/dashboard.py`): totals, work queues
+(pending recordings, open flags, place names to check, suggestions, provinces
+without a Kurdish name), daily activity for the last 30 days, and the latest
+audit-log entries. Every figure is counted from the data itself. There are no
+visitor or page-view statistics because nothing about visits is recorded
+(ADR 0006). Edits made in the admin are written to the audit log as field names
+only, never values. Members are managed by display name, and their login name
+is not shown. The admin uses the site's theme, served from `/static/` with
+self-hosted fonts under the strict CSP.
+

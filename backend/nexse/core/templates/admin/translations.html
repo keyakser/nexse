@@ -1,7 +1,7 @@
 {% extends "admin/base_site.html" %}
 {% block content %}
 <h1>Translation status</h1>
-<p>Kurdish texts are written by human translators only. Edit <code>locales/*.json</code> through pull requests; database texts in the admin.</p>
+<p>kmr/ckb/zza/ar/fa interface strings are machine drafts awaiting native review (ADR 0009). Edit <code>locales/*.json</code> through pull requests; database texts in the admin.</p>
 <h2>Interface strings</h2>
 <table><tr><th>Language</th><th>Missing</th><th>Total</th><th>First missing keys</th></tr>
 {% for l in locales %}<tr><td>{{ l.lang }}</td><td>{{ l.missing }}</td><td>{{ l.total }}</td><td><small>{{ l.keys|join:", " }}</small></td></tr>{% endfor %}

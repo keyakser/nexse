@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Nexşe admin{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'nexse/admin.css' %}">{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}" class="nx-brand"><span class="nx-mark" aria-hidden="true"></span>Nexşe <span class="nx-sub">admin</span></a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block nav-global %}<a class="nx-site" href="/">↗ Site</a> <a class="nx-site" href="/validate/">Review UI</a> <a class="nx-site" href="{% url 'translations' %}">Translations</a>{% endblock %}

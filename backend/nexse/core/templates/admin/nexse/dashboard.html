@@ -1,0 +1,61 @@
+<section class="nx-dash" aria-label="Overview">
+  <div class="nx-grid nx-totals">
+    {% for t in totals %}
+    <{% if t.url %}a href="{{ t.url }}"{% else %}div{% endif %} class="nx-card nx-stat{% if forloop.first %} nx-orange{% endif %}">
+      <span class="nx-label">{{ t.label }}</span>
+      <span class="nx-value">{{ t.value }}</span>
+    </{% if t.url %}a{% else %}div{% endif %}>
+    {% endfor %}
+  </div>
+
+  <div class="nx-grid nx-two">
+    <div class="nx-card">
+      <h2 class="nx-h">Work queues</h2>
+      <ul class="nx-queues">
+        {% for q in queues %}
+        <li><a href="{{ q.url }}"><span>{{ q.label }}</span><span class="nx-pill{% if q.value %} nx-hot{% endif %}">{{ q.value }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="nx-card">
+      <h2 class="nx-h">Recordings by status</h2>
+      {% if mix %}
+      <div class="nx-mix" role="img" aria-label="{% for m in mix %}{{ m.label }} {{ m.n }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+        <svg viewBox="0 0 100 8" preserveAspectRatio="none" width="100%" height="14" aria-hidden="true">
+          {% for m in mix %}<rect class="nx-s-{{ m.key }}" x="{{ m.offset }}" y="0" width="{{ m.width }}" height="8"></rect>{% endfor %}
+        </svg>
+      </div>
+      <ul class="nx-legend">{% for m in mix %}<li><i class="nx-dot nx-s-{{ m.key }}"></i>{{ m.label }} <b>{{ m.n }}</b> <span class="nx-muted">{{ m.pct }}%</span></li>{% endfor %}</ul>
+      {% else %}<p class="nx-muted">No recordings yet.</p>{% endif %}
+      <p class="nx-note">Nexşe keeps no visitor or page-view statistics. Activity below is counted from the data itself.</p>
+    </div>
+  </div>
+
+  <h2 class="nx-section">Activity, last {{ days }} days</h2>
+  <div class="nx-grid nx-four">
+    {% for s in series %}
+    <div class="nx-card nx-chart">
+      <div class="nx-chart-head"><span class="nx-label">{{ s.label }}</span><span class="nx-value nx-small">{{ s.total }}</span></div>
+      <svg viewBox="0 0 {{ chart_w }} {{ chart_h }}" width="100%" height="{{ chart_h }}" role="img" aria-label="{{ s.label }}: {{ s.total }} in {{ days }} days">
+        <line class="nx-axis" x1="0" y1="{{ chart_h }}" x2="{{ chart_w }}" y2="{{ chart_h }}"></line>
+        {% for b in s.bars %}{% if b.n %}<rect class="nx-bar" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2"><title>{{ b.day|date:"j M" }}: {{ b.n }}</title></rect>{% endif %}{% endfor %}
+      </svg>
+      <div class="nx-chart-foot nx-muted"><span>{{ s.days.0.0|date:"j M" }}</span><span>today</span></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="nx-card">
+    <div class="nx-chart-head"><h2 class="nx-h">Recent changes</h2><a href="{{ audit_url }}">Full audit log →</a></div>
+    {% if recent %}
+    <table class="nx-table">
+      <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Object</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for e in recent %}
+      <tr><td class="nx-muted">{{ e.created_at|date:"j M H:i" }}</td><td>{{ e.actor|default:"system" }}</td><td><code>{{ e.action }}</code></td><td>{{ e.object_type }} <span class="nx-muted">{{ e.object_id|truncatechars:14 }}</span></td><td class="nx-muted">{{ e.details|truncatechars:60 }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="nx-muted">No changes recorded yet.</p>{% endif %}
+  </div>
+</section>

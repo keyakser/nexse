@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.db.models import Exists, OuterRef, QuerySet
 
+from nexse.core.admin_audit import AuditedAdmin, log
 from nexse.gazetteer.models import (
     Country,
     District,
@@ -37,7 +38,7 @@ class PlaceNameInline(admin.TabularInline):
     fields = ["variety", "script", "name", "source", "source_ref", "status"]
 
 
-class UnitAdmin(admin.ModelAdmin):
+class UnitAdmin(AuditedAdmin, admin.ModelAdmin):
     list_display = ["id", "official_name_latin", "official_name", "country", "is_focus", "superseded_in"]
     list_filter = ["country", "is_focus", MissingKurdishNameFilter, "superseded_in"]
     search_fields = ["id", "official_name_latin", "official_name", "search_text"]
@@ -71,23 +72,37 @@ class DistrictAdmin(UnitAdmin):
 
 
 @admin.register(PlaceName)
-class PlaceNameAdmin(admin.ModelAdmin):
-    list_display = ["name", "variety", "script", "province", "district", "source", "status"]
+class PlaceNameAdmin(AuditedAdmin, admin.ModelAdmin):
+    list_display = ["name", "variety", "script", "province", "district", "source", "source_ref", "status"]
+    list_editable = ["status"]
+    list_select_related = ["variety", "province", "district"]
+    raw_id_fields = ["province", "district"]
     list_filter = ["status", "source", "variety"]
     search_fields = ["name", "name_folded", "source_ref"]
     actions = ["accept", "reject"]
 
     @admin.action(description="Accept selected names")
     def accept(self, request, queryset):  # type: ignore[no-untyped-def]
-        queryset.update(status=NameStatus.ACCEPTED)
+        self._set(request, queryset, NameStatus.ACCEPTED)
 
     @admin.action(description="Reject selected names")
     def reject(self, request, queryset):  # type: ignore[no-untyped-def]
-        queryset.update(status=NameStatus.REJECTED)
+        self._set(request, queryset, NameStatus.REJECTED)
+
+    def _set(self, request, queryset, status):  # type: ignore[no-untyped-def]
+        for n in queryset.exclude(status=status):
+            log(request, f"placename.{status}", n, previous=n.status)
+        queryset.update(status=status)
 
 
-admin.site.register(Country)
-admin.site.register(GazetteerVersion)
+@admin.register(Country)
+class CountryAdmin(AuditedAdmin, admin.ModelAdmin):
+    pass
+
+
+@admin.register(GazetteerVersion)
+class GazetteerVersionAdmin(AuditedAdmin, admin.ModelAdmin):
+    pass
 
 
 @admin.register(GazetteerSource)

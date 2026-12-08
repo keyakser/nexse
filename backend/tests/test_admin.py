@@ -105,3 +105,29 @@ def test_consent_admin_make_current_and_audit(admin_client, db):
     new.refresh_from_db()
     assert new.is_current
     assert AuditLog.objects.filter(action="consent.make_current").exists()
+
+
+def test_admin_dashboard(admin_client, place, prompt_set):
+    from nexse.members.models import Member
+
+    prov, ds = place
+    recording(contributor(prov, ds[0]), prompt_set[1])
+    r = admin_client.get("/admin/")
+    assert r.status_code == 200
+    body = r.content.decode()
+    assert "Work queues" in body and "Recordings awaiting review" in body
+    assert "Activity, last 30 days" in body and 'class="nx-bar"' in body
+    assert "nexse/admin.css" in body
+    assert " style=" not in body.split('id="content"')[1]  # CSP: no inline styles in our markup
+
+    u = get_user_model().objects.create_user("m1", password="y" * 16)
+    m = Member.objects.create(user=u, display_name="Dilan", show_on_leaderboard=True)
+    r = admin_client.post(
+        "/admin/members/member/", {"action": "suspend", "_selected_action": [m.pk]}, follow=True
+    )
+    assert r.status_code == 200
+    u.refresh_from_db()
+    assert not u.is_active
+    assert AuditLog.objects.filter(action="member.suspend", object_id=str(m.pk)).exists()
+    r = admin_client.get(f"/admin/members/member/{m.pk}/change/")
+    assert r.status_code == 200 and "m1" not in r.content.decode().split('id="content"')[1]

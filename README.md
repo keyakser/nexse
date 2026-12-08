@@ -94,7 +94,7 @@ no Kurdish text.
 | http://localhost/how-it-works, /why, /faq, /data | Guide, mission, FAQ with community rules, dataset releases |
 | http://localhost/withdraw | Withdraw with the secret code |
 | http://localhost/validate/ | Reviewers (validator / linguist / moderator groups) |
-| http://localhost/admin/ | Administration; translation status at `/admin/translations/` |
+| http://localhost/admin/ | Administration: dashboard (totals, work queues, 30-day activity, recent changes from the audit log) and editing of all data; translation status at `/admin/translations/` |
 
 The gazetteer import downloads about 100 MB of boundary files from geoBoundaries
 (pinned snapshot). Files are cached in the `app-data` volume, so later runs can

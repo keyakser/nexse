@@ -1,0 +1,12 @@
+{% extends "admin/index.html" %}
+{% load nexse_admin %}
+{% block coltype %}colM{% endblock %}
+{% block content %}
+<div id="content-main">
+  {% nexse_dashboard %}
+  <h2 class="nx-section">Edit data</h2>
+  <div class="nx-apps">{% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}</div>
+</div>
+{% endblock %}
+{# Recent changes come from the AuditLog on the dashboard instead. #}
+{% block sidebar %}{% endblock %}
