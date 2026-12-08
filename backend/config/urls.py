@@ -6,9 +6,11 @@ from django.urls import include, path
 
 from nexse.atlas import views as atlas
 from nexse.contributions import views as contrib
+from nexse.core import translations
 from nexse.prompts import views as prompts
 
 urlpatterns = [
+    path("admin/translations/", admin.site.admin_view(translations.status), name="translations"),
     path("admin/", admin.site.urls),
     path("accounts/login/", auth_views.LoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),

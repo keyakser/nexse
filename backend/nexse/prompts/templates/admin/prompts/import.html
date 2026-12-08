@@ -1,0 +1,9 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>Import prompt set</h1>
+<p>Imported sets are immutable. To change prompts, import a new version. Prompts must be written by linguists; never upload machine-generated Kurdish text.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.as_p }}
+  <input type="submit" value="Import">
+</form>
+{% endblock %}

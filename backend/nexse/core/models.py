@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -65,6 +66,25 @@ class ConsentVersion(models.Model):
 
     def __str__(self) -> str:
         return self.version
+
+    def in_use(self) -> bool:
+        return self.pk is not None and self.contributor_set.exists()  # type: ignore[attr-defined]
+
+    def save(self, *args, **kwargs):  # type: ignore[no-untyped-def]
+        """Texts are immutable once anyone has consented to this version."""
+        if self.pk is not None:
+            old = type(self).objects.filter(pk=self.pk).values("texts", "version").first()
+            if old and (old["texts"] != self.texts or old["version"] != self.version) and self.in_use():
+                raise ValidationError("This consent version is in use; create a new version instead.")
+        super().save(*args, **kwargs)
+
+    def make_current(self) -> None:
+        from django.db import transaction
+
+        with transaction.atomic():
+            type(self).objects.filter(is_current=True).exclude(pk=self.pk).update(is_current=False)
+            self.is_current = True
+            super().save(update_fields=["is_current"])
 
 
 class AuditLog(models.Model):

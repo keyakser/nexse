@@ -281,6 +281,15 @@ def withdraw(token: str) -> int:
         c = Contributor.objects.get(withdrawal_token_hash=tokens.hash_token(token))
     except Contributor.DoesNotExist as e:
         raise ApiError("this withdrawal code is not valid or was already used", 404, "not_found") from e
+    return delete_contributor(c)
+
+
+def delete_contributor(c: Contributor, actor: Any = None, action: str = "withdrawal") -> int:
+    """Delete a contributor, their recordings and audio; leave tombstones.
+
+    Used by token withdrawal and by operators acting on a verified erasure
+    request (``actor`` set, ``action="erasure_request"``).
+    """
     storage = audio_storage()
     keys: list[str] = []
     with transaction.atomic():
@@ -296,7 +305,7 @@ def withdraw(token: str) -> int:
         had_approved = any(r.status == Recording.Status.APPROVED for r in recs)
         c.delete()
         AuditLog.objects.create(
-            action="withdrawal", object_type="contributor", details={"recordings": len(recs)}
+            actor=actor, action=action, object_type="contributor", details={"recordings": len(recs)}
         )
         if had_approved:
             disclosure.recompute()
