@@ -1,0 +1,111 @@
+# Boundary sources for the gazetteer. See docs/decisions/0003-gazetteer-sources.md
+#
+# URLs are pinned to one geoBoundaries snapshot so imports are reproducible.
+# expected_units was verified from the files themselves on 2026-12-08 (after
+# merging features that the source splits; see the ADR). The importer refuses
+# to run if a file does not contain this number of units.
+#
+# osm_admin_levels: which OSM admin_level values correspond to our level 1 /
+# level 2, used only to look up existing Kurdish names (import_osm_names).
+# The command prints a match report per level; the team must confirm these
+# values from that report before relying on the result.
+
+
+countries:
+  TR:
+    iso3: TUR
+    osm_admin_levels: {1: [4], 2: [6]}
+    levels:
+      1:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TUR/ADM1/geoBoundaries-TUR-ADM1.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TUR/ADM1/geoBoundaries-TUR-ADM1_simplified.geojson
+        license: CC-BY-SA-2.0 (as stated by geoBoundaries; data derived from OpenStreetMap)
+        attribution: geoBoundaries (www.geoboundaries.org); source OpenStreetMap
+        expected_units: 81
+        notes: "il. 81 = official number of provinces."
+      2:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/TUR/ADM2/geoBoundaries-TUR-ADM2_simplified.geojson
+        license: ODbL-1.0
+        license_url: https://opendatacommons.org/licenses/odbl/1-0/
+        attribution: geoBoundaries; © OpenStreetMap contributors, OSM Boundaries
+        expected_units: 973
+        tolerance: 0
+        notes: >-
+          ilçe. The file has 973 features (= official 973 districts), although the
+          geoBoundaries API metadata says 999. 23 names repeat in different
+          provinces (e.g. Gölbaşı); no parent field, parent found spatially.
+
+  IQ:
+    iso3: IRQ
+    osm_admin_levels: {1: [4], 2: [5, 6]}
+    levels:
+      1:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRQ/ADM1/geoBoundaries-IRQ-ADM1.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRQ/ADM1/geoBoundaries-IRQ-ADM1_simplified.geojson
+        license: CC0-1.0
+        attribution: geoBoundaries; Wikimedia Commons
+        expected_units: 18
+        notes: >-
+          Governorates. 18 units: Halabja is NOT a separate governorate in this
+          source (it appears as the district "Halabcha" in Al-Sulaimaniyah).
+          See docs/geography.md.
+      2:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRQ/ADM2/geoBoundaries-IRQ-ADM2.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRQ/ADM2/geoBoundaries-IRQ-ADM2_simplified.geojson
+        license: CC-BY-3.0-IGO
+        license_url: https://creativecommons.org/licenses/by/3.0/igo/
+        attribution: Iraq Central Statistics Office, OCHA Iraq, via geoBoundaries
+        expected_units: 101
+        notes: "Districts (qada). OCHA COD-AB 2021."
+
+  IR:
+    iso3: IRN
+    osm_admin_levels: {1: [4], 2: [5]}
+    levels:
+      1:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRN/ADM1/geoBoundaries-IRN-ADM1.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRN/ADM1/geoBoundaries-IRN-ADM1_simplified.geojson
+        license: ODbL-1.0
+        license_url: https://opendatacommons.org/licenses/odbl/1-0/
+        attribution: geoBoundaries; © OpenStreetMap contributors (Wambacher)
+        expected_units: 31
+        notes: >-
+          Ostan. 32 features, Mazandaran (IR-21) is split in two; merged = 31
+          = official number of provinces. API metadata says 33.
+      2:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRN/ADM2/geoBoundaries-IRN-ADM2.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IRN/ADM2/geoBoundaries-IRN-ADM2_simplified.geojson
+        license: ODbL-1.0
+        license_url: https://opendatacommons.org/licenses/odbl/1-0/
+        attribution: geoBoundaries; © OpenStreetMap contributors (Wambacher)
+        expected_units: 432
+        tolerance: 0
+        notes: >-
+          Shahrestan, state of 2017. 432 features = 432 units. KNOWN SOURCE
+          ERROR: two features are named "Paveh"; one is in Kermanshah (correct),
+          the other lies inside Tehran province and is mislabelled. Both are
+          imported as separate units (ids ir.kermanshah.paveh and
+          ir.tehran.paveh); the Tehran one needs its name fixed by a moderator.
+          Iran has created counties since 2017, so this level is out of date.
+
+  SY:
+    iso3: SYR
+    osm_admin_levels: {1: [4], 2: [5, 6]}
+    levels:
+      1:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/SYR/ADM1/geoBoundaries-SYR-ADM1.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/SYR/ADM1/geoBoundaries-SYR-ADM1_simplified.geojson
+        license: CC-BY-3.0-IGO
+        license_url: https://creativecommons.org/licenses/by/3.0/igo/
+        attribution: UNCS and OCHA ROSC, via geoBoundaries
+        expected_units: 14
+        notes: "Muhafaza. 14 = official number of governorates."
+      2:
+        url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/SYR/ADM2/geoBoundaries-SYR-ADM2.geojson
+        simplified_url: https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/SYR/ADM2/geoBoundaries-SYR-ADM2_simplified.geojson
+        license: CC-BY-3.0-IGO
+        license_url: https://creativecommons.org/licenses/by/3.0/igo/
+        attribution: UNCS and OCHA ROSC, via geoBoundaries
+        expected_units: 61
+        notes: "Mintaqa (districts), OCHA COD-AB 2017."

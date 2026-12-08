@@ -1,0 +1,28 @@
+Nexşe dataset licence
+=====================
+
+Dataset releases of Nexşe (audio recordings, manifests, transcripts, written forms,
+variation annotations and the word-atlas table) are licensed under the
+
+    Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    https://creativecommons.org/licenses/by-sa/4.0/
+
+The full legal code is in docs/CC-BY-SA-4.0-legalcode.txt.
+
+Attribution: "Nexşe contributors, Nexşe dataset <version>, CC BY-SA 4.0".
+
+Only recordings whose contributors explicitly agreed to dataset inclusion are
+released. A separate manifest lists recordings whose contributors also agreed to
+use for training open speech models.
+
+Withdrawals: recordings withdrawn by their contributors are removed from all future
+releases. Copies of earlier releases that were already downloaded cannot be recalled.
+We ask users of the dataset to update to the latest release regularly.
+
+Boundary data in the gazetteer comes from third parties under their own licences
+(CC BY 3.0 IGO, CC0, CC BY-SA 2.0, ODbL 1.0); see docs/geography.md.
+
+The licence is a single configuration value (NEXSE_DATASET_LICENSE). See
+docs/decisions/0004-dataset-license.md for why CC BY-SA 4.0 was chosen over CC0.
+
+The source code of Nexşe is licensed separately under AGPL-3.0-or-later (LICENSE).

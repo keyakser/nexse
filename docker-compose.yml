@@ -1,0 +1,78 @@
+# Nexşe on a single small VPS.
+#   cp .env.example .env   # then edit secrets
+#   docker compose up -d --build
+#   docker compose exec web python manage.py migrate
+#   docker compose exec web python manage.py import_gazetteer --version 2026.12-1
+#
+# All data (database, audio, backups) stays on this machine. For the hosted
+# instance that machine must be in the EU (see docs/decisions/0001).
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nexse}
+      POSTGRES_USER: ${POSTGRES_USER:-nexse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # Postgres logs connections only if log_connections is on (off by default).
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-nexse}"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  web: &backend
+    build:
+      context: ./backend
+      additional_contexts:
+        config: ./config
+      args:
+        DEV: ${DEV:-0}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+      NEXSE_FOCUS_REGIONS_FILE: /app/config/focus_regions.yaml
+      NEXSE_GAZETTEER_SOURCES_FILE: /app/config/gazetteer_sources.yaml
+      NEXSE_GAZETTEER_CACHE_DIR: /data/gazetteer-cache
+      NEXSE_MEDIA_ROOT: /data/media
+      NEXSE_STATIC_ROOT: /data/static
+    volumes:
+      - app-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "config.celery", "worker", "--loglevel", "INFO"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      NEXSE_DOMAIN: ${NEXSE_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - app-data:/data/app:ro
+      - caddy-data:/data
+    depends_on:
+      - web
+
+volumes:
+  db-data:
+  app-data:
+  caddy-data:

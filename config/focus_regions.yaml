@@ -1,0 +1,88 @@
+# Focus regions: default map view and "suggested" entries in the picker.
+#
+# DRAFT, MUST BE VERIFIED BY THE PROJECT TEAM. This list does not limit who
+# can contribute: every province and district of every country stays
+# selectable. It only decides what is suggested first.
+#
+# Names are matched against the gazetteer's official names, ignoring accents
+# and case. When the boundary source spells a name differently, list the
+# source spelling under source_names. `python manage.py sync_focus_regions`
+# reports every entry that matches nothing.
+
+countries:
+  TR:
+    provinces:
+      - Adıyaman
+      - Ağrı
+      - Batman
+      - Bingöl
+      - Bitlis
+      - Diyarbakır
+      - Elazığ
+      - Erzincan
+      - Erzurum
+      - Hakkari
+      - Iğdır
+      - Kahramanmaraş
+      - Kars
+      - Malatya
+      - Mardin
+      - Muş
+      - Siirt
+      - Şanlıurfa
+      - Şırnak
+      - Tunceli
+      - Van
+    # Kurdish-speaking communities in central Anatolia. The team must list the
+    # districts; none are filled in here on purpose.
+    districts:
+      - province: Konya
+        districts: []
+      - province: Ankara
+        districts: []
+      - province: Aksaray
+        districts: []
+      - province: Kırşehir
+        districts: []
+
+  IQ:
+    provinces:
+      - {name: Duhok, source_names: [Dohuk]}
+      - Erbil
+      - {name: Sulaymaniyah, source_names: [Al-Sulaimaniyah]}
+      - Kirkuk
+    districts:
+      # Halabja is a governorate in reality but a district in the current
+      # boundary source (see docs/geography.md).
+      - province: {name: Sulaymaniyah, source_names: [Al-Sulaimaniyah]}
+        districts:
+          - {name: Halabja, source_names: [Halabcha]}
+      - province: {name: Nineveh, source_names: [Ninawa]}
+        districts:
+          - Sinjar
+          - {name: Shekhan, source_names: [Al-Shikhan]}
+      - province: Diyala
+        districts:
+          - Khanaqin
+
+  IR:
+    provinces:
+      - West Azerbaijan
+      - Kurdistan
+      - Kermanshah
+      - Ilam
+      - Hamadan
+      - Lorestan
+      - North Khorasan
+
+  SY:
+    provinces:
+      - {name: Al-Hasakah, source_names: [Al-Hasakeh]}
+    districts:
+      - province: Aleppo
+        districts:
+          - Afrin
+          - {name: Ayn al-Arab, source_names: [Ain Al Arab]}
+      - province: {name: Raqqa, source_names: [Ar-Raqqa]}
+        districts:
+          - {name: Tell Abyad, source_names: [Tell Abiad]}

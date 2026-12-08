@@ -1,0 +1,33 @@
+[project]
+name = "nexse"
+version = "0.1.0"
+description = "Nexşe: an open, community-contributed voice dialect map of Kurdish"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S"]
+ignore = ["S101", "S105", "S106"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+addopts = "-q"
+
+[tool.coverage.run]
+branch = true
+source = ["nexse"]
+omit = ["*/migrations/*"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["nexse/lib"]

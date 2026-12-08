@@ -1,0 +1,34 @@
+# Caddy reverse proxy for Nexşe.
+#
+# Privacy: Caddy writes NO access log unless a `log` directive is present, so
+# there is none here on purpose. Do not add one. If you must debug, use a
+# format that drops the client address (see deploy/nginx.conf.example for the
+# idea) and remove it afterwards.
+#
+# Client IPs are not forwarded to the app (X-Forwarded-For is removed), so the
+# app cannot log them even by mistake. Rate limiting (milestone 8) uses
+# short-lived hashed keys computed at the edge.
+
+{$NEXSE_DOMAIN} {
+	encode zstd gzip
+
+	handle_path /static/* {
+		root * /data/app/static
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:8000 {
+			header_up -X-Forwarded-For
+			header_up -X-Real-IP
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+}

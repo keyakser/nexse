@@ -1,0 +1,51 @@
+# DEVELOPMENT PLACEHOLDER. Contains no real Kurdish content on purpose.
+# Real prompts are written by linguists; see prompts/README.md.
+variety: kmr
+version: "0-placeholder"
+status: draft
+notes: Placeholder set for development and demos. Never activate in production.
+
+concepts:
+  - code: PLACEHOLDER_CONCEPT_01
+    semantic_field: placeholder
+    descriptions:
+      en: "[PLACEHOLDER] An everyday object, to be chosen by linguists"
+      tr: "[YER TUTUCU] Dilbilimcilerin seçeceği gündelik bir nesne"
+
+free_speech_topics:
+  - code: PLACEHOLDER_TOPIC_01
+    texts:
+      en: "[PLACEHOLDER] Suggested topic, to be written by the team"
+      tr: "[YER TUTUCU] Ekibin yazacağı önerilen konu"
+      kmr: "[TRANSLATION_NEEDED]"
+
+prompts:
+  - code: PLACEHOLDER_PROMPT_01
+    type: read
+    text: "PLACEHOLDER_PROMPT_01"
+    reader_notes:
+      en: "[PLACEHOLDER] Read the sentence aloud."
+      tr: "[YER TUTUCU] Cümleyi sesli okuyun."
+    tags: []
+    min_duration_ms: 1000
+    max_duration_ms: 12000
+
+  - code: PLACEHOLDER_PROMPT_02
+    type: read
+    text: "PLACEHOLDER_PROMPT_02"
+    tags: []
+
+  - code: PLACEHOLDER_PROMPT_03
+    type: elicit
+    concept: PLACEHOLDER_CONCEPT_01
+    meaning:
+      en: "[PLACEHOLDER] meaning in English"
+      tr: "[YER TUTUCU] Türkçe anlam"
+    tags: [lexical]
+
+  - code: PLACEHOLDER_PROMPT_04
+    type: elicit
+    situation:
+      en: "[PLACEHOLDER] A short everyday situation, to be written by linguists"
+      tr: "[YER TUTUCU] Dilbilimcilerin yazacağı kısa bir gündelik durum"
+    tags: [syntactic]
