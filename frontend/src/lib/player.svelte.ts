@@ -2,10 +2,12 @@
 const audio = new Audio();
 audio.preload = 'none';
 
-export const player = $state({ current: '', playing: false });
+export const player = $state({ current: '', playing: false, progress: 0 });
 
 audio.onplay = () => (player.playing = true);
-audio.onpause = audio.onended = () => (player.playing = false);
+audio.onpause = () => (player.playing = false);
+audio.onended = () => { player.playing = false; player.progress = 0; };
+audio.ontimeupdate = () => (player.progress = audio.duration ? audio.currentTime / audio.duration : 0);
 
 export function toggle(id: string, src: string): void {
   if (player.current === id && !audio.paused) {
@@ -15,6 +17,7 @@ export function toggle(id: string, src: string): void {
   if (player.current !== id) {
     audio.src = src;
     player.current = id;
+    player.progress = 0;
   }
   void audio.play();
 }

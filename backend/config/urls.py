@@ -8,6 +8,7 @@ from nexse.atlas import views as atlas
 from nexse.contributions import views as contrib
 from nexse.core import translations
 from nexse.prompts import views as prompts
+from nexse.releases import views as releases
 
 urlpatterns = [
     path("admin/translations/", admin.site.admin_view(translations.status), name="translations"),
@@ -27,6 +28,7 @@ urlpatterns = [
     path("api/v1/uploads/<str:upload_id>/complete", contrib.complete),
     path("api/v1/suggestions", contrib.suggestion),
     path("api/v1/withdraw", contrib.withdraw),
+    path("api/v1/releases", releases.releases),
 ]
 # Prompt pictures (openly licensed). Audio is never served from MEDIA.
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

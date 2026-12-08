@@ -13,4 +13,5 @@ urlpatterns = [
     path("search", views.search),
     path("random", views.random_unit),
     path("stats", views.stats),
+    path("highlight", views.highlight),
 ]

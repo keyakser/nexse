@@ -89,6 +89,9 @@ no Kurdish text.
 | http://localhost/ | Landing page |
 | http://localhost/contribute | Contributor flow (needs a microphone; use a normal browser) |
 | http://localhost/map | Voice map, compare mode, word map, spellings |
+| http://localhost/listen | Listen & check (community review, needs a free account: /signup) |
+| http://localhost/community | Opt-in leaderboard and project totals |
+| http://localhost/how-it-works, /why, /faq, /data | Guide, mission, FAQ with community rules, dataset releases |
 | http://localhost/withdraw | Withdraw with the secret code |
 | http://localhost/validate/ | Reviewers (validator / linguist / moderator groups) |
 | http://localhost/admin/ | Administration; translation status at `/admin/translations/` |

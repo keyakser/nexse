@@ -37,3 +37,13 @@ npm run dev
 
 Vite proxies `/api` to `http://localhost:8000`. `npm run check` and
 `npm run build` run the same checks as CI.
+
+## Design system
+
+`src/app.css` holds the tokens and shared classes. The palette comes from natural
+dyes (wool paper, walnut ink, madder, indigo, ochre) and avoids political
+colour combinations and symbols. Type: Source Serif 4 (display), Noto Sans
+(text), Noto Naskh Arabic (Arabic script), all self-hosted under the SIL OFL.
+The woven waveform motif (`components/Weave.svelte`) is decorative and
+deterministic; it never decodes audio. The word map keeps the Okabe–Ito palette
+for colour-vision accessibility.

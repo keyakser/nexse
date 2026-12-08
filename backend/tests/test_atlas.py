@@ -120,3 +120,19 @@ def test_kri_and_stats(client, world, settings):
     assert len(client.get("/api/v1/map/kri").json()["features"]) == 1
     st = client.get("/api/v1/map/stats").json()
     assert st["k"] == 3 and st["recordings"] == 4
+
+
+def test_highlight_uses_public_places_only(client, world):
+    prov, ds, p, recs, lone, hidden = world
+    data = client.get("/api/v1/map/highlight").json()
+    assert data["prompt"]["id"] == p.id
+    units = {r["unit"]: r for r in data["recordings"]}
+    assert set(units) == {ds[0].id, prov.id}  # d1 is folded into its province
+    assert units[prov.id]["place"] == ""
+    body = json.dumps(data)
+    for secret in ("SECRET_NAME", "SECRET_VILLAGE", "PENDING_FORM", "HIDDEN_FORM", str(hidden.id)):
+        assert secret not in body
+
+
+def test_highlight_empty(client, db):
+    assert client.get("/api/v1/map/highlight").json() == {"prompt": None, "recordings": []}

@@ -100,3 +100,18 @@ def test_below_k_everywhere_is_withheld(tmp_path, place, prompt_set):
 def test_command(tmp_path, population, capsys):
     call_command("build_release", "vcmd", "--out", str(tmp_path), "--no-audio")
     assert "Release vcmd" in capsys.readouterr().out
+
+
+def test_public_release_list(client, db):
+    import datetime
+
+    from nexse.releases.models import Release
+
+    Release.objects.create(
+        version="v2027.01",
+        released_on=datetime.date(2027, 1, 1),
+        license="CC-BY-SA-4.0",
+        counts={"recordings": 5},
+    )
+    data = client.get("/api/v1/releases").json()["releases"]
+    assert data[0]["version"] == "v2027.01" and data[0]["counts"] == {"recordings": 5}

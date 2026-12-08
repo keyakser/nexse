@@ -416,6 +416,48 @@ def random_unit(request: HttpRequest) -> dict[str, Any]:
 
 
 @api_view
+def highlight(request: HttpRequest) -> dict[str, Any]:
+    """Landing-page sample: one prompt heard in up to three different public places.
+
+    Uses only what the map already exposes (approved, k-anonymous, place-level).
+    """
+
+    def build() -> dict[str, Any]:
+        recs = list(
+            public_recordings()
+            .filter(kind=Recording.Kind.PROMPT, prompt__isnull=False)
+            .select_related("prompt__concept", "contributor__district", "contributor__province")
+            .order_by("prompt__position", "approved_at")
+        )
+        by_prompt: dict[int, dict[str, Recording]] = defaultdict(dict)
+        for r in recs:
+            c = r.contributor
+            unit = c.district if c.district_id and c.district.is_public else c.province
+            by_prompt[r.prompt_id].setdefault(unit.id, r)
+        if not by_prompt:
+            return {"prompt": None, "recordings": []}
+        pid = max(by_prompt, key=lambda k: len(by_prompt[k]))
+        chosen = list(by_prompt[pid].items())[:3]
+        out = []
+        for unit_id, r in chosen:
+            c = r.contributor
+            d = c.district if c.district_id and c.district.is_public else None
+            out.append(
+                {
+                    "id": str(r.id),
+                    "audio": f"/api/v1/audio/{r.id}",
+                    "unit": unit_id,
+                    "place": (d.official_name or d.official_name_latin) if d else "",
+                    "province": c.province.official_name or c.province.official_name_latin,
+                    "duration_ms": r.duration_ms,
+                }
+            )
+        return {"prompt": _prompt(chosen[0][1].prompt), "recordings": out}
+
+    return _cached("highlight", 600, build)
+
+
+@api_view
 def stats(request: HttpRequest) -> dict[str, Any]:
     out: dict[str, Any] = {
         "k": disclosure.k(),
