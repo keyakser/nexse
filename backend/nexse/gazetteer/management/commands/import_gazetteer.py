@@ -1,7 +1,7 @@
 """Import provinces and districts for all configured countries.
 
-    python manage.py import_gazetteer --version 2026.12-1
-    python manage.py import_gazetteer --version 2026.12-1 --offline   # cache only
+    python manage.py import_gazetteer --gazetteer-version 2026.12-1
+    python manage.py import_gazetteer --gazetteer-version 2026.12-1 --offline   # cache only
 
 Sources, pinned URLs, licences and expected unit counts live in
 config/gazetteer_sources.yaml. See docs/decisions/0003-gazetteer-sources.md.
@@ -24,7 +24,7 @@ class Command(BaseCommand):
     help = "Import administrative boundaries (province + district) into the gazetteer."
 
     def add_arguments(self, parser):  # type: ignore[no-untyped-def]
-        parser.add_argument("--version", required=True, help="Gazetteer version label, e.g. 2026.12-1")
+        parser.add_argument("--gazetteer-version", required=True, help="e.g. 2026.12-1")
         parser.add_argument("--country", action="append", help="Only these ISO2 codes")
         parser.add_argument("--config", default=settings.NEXSE["GAZETTEER_SOURCES_FILE"])
         parser.add_argument("--cache-dir", default=settings.NEXSE["GAZETTEER_CACHE_DIR"])
@@ -34,9 +34,9 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):  # type: ignore[no-untyped-def]
         cfg = load_config(opts["config"])
         wanted = [c.upper() for c in (opts["country"] or cfg.keys())]
-        if GazetteerVersion.objects.filter(version=opts["version"]).exists():
-            raise CommandError(f"gazetteer version {opts['version']} already exists")
-        version = GazetteerVersion.objects.create(version=opts["version"], notes=opts["notes"])
+        if GazetteerVersion.objects.filter(version=opts["gazetteer_version"]).exists():
+            raise CommandError(f"gazetteer version {opts['gazetteer_version']} already exists")
+        version = GazetteerVersion.objects.create(version=opts["gazetteer_version"], notes=opts["notes"])
         for code in wanted:
             if code not in cfg:
                 raise CommandError(f"{code} is not in {opts['config']}")

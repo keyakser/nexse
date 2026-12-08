@@ -67,6 +67,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build backend image
-        run: docker build --build-context config=config -t nexse-backend backend
+        run: docker build -f backend/Dockerfile -t nexse-backend .
       - name: Validate compose file
         run: POSTGRES_PASSWORD=x docker compose config -q

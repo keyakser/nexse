@@ -64,11 +64,11 @@ docker compose exec web python manage.py migrate
 ```
 
 ```bash
-docker compose exec web python manage.py import_gazetteer --version 2026.12-1
+docker compose exec web python manage.py import_gazetteer --gazetteer-version 2026.12-1
 ```
 
 ```bash
-docker compose exec web python manage.py import_osm_names --version 2026.12-1
+docker compose exec web python manage.py import_osm_names --gazetteer-version 2026.12-1
 ```
 
 ```bash

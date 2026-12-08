@@ -168,3 +168,45 @@ def test_seeded_countries_and_varieties():
     assert Variety.objects.get(code="ckb").direction == "rtl"
     r = Client().get("/api/v1/gazetteer/countries")
     assert r.status_code == 200 and len(r.json()["results"]) == 4
+
+
+def test_focus_regions_with_aliases(tmp_path):
+    from nexse.gazetteer.focus import sync_focus_regions
+
+    run_import(tmp_path, "v1", PROVINCES, DISTRICTS, 2, 3)
+    cfg = tmp_path / "focus.yaml"
+    cfg.write_text(
+        "countries:\n"
+        "  TR:\n"
+        "    provinces:\n"
+        "      - Diyarbakir\n"  # no accents: still matches Diyarbakır
+        "      - Nowhere\n"
+        "    districts:\n"
+        "      - province: {name: Sirnak, source_names: [Şırnak]}\n"
+        "        districts:\n"
+        "          - {name: Cizira, source_names: [Cizre]}\n"
+        "          - Missing\n"
+        "      - province: Atlantis\n"
+        "        districts: [X]\n",
+        encoding="utf-8",
+    )
+    unmatched = sync_focus_regions(cfg)
+    assert unmatched == ["TR province Nowhere", "TR district Sirnak/Missing", "TR province Atlantis"]
+    assert set(Province.objects.filter(is_focus=True).values_list("id", flat=True)) == {
+        "tr.diyarbakir",
+        "tr.sirnak",
+    }
+    focus_d = set(District.objects.filter(is_focus=True).values_list("id", flat=True))
+    assert focus_d == {"tr.diyarbakir.bismil", "tr.diyarbakir.sur", "tr.sirnak.cizre"}
+
+
+def test_repository_focus_file_is_valid_yaml():
+    import yaml
+    from django.conf import settings
+
+    from nexse.gazetteer.focus import sync_focus_regions
+
+    data = yaml.safe_load(open(settings.NEXSE["FOCUS_REGIONS_FILE"], encoding="utf-8"))
+    assert set(data["countries"]) == {"TR", "IQ", "IR", "SY"}
+    # With an empty gazetteer every entry is reported, nothing crashes.
+    assert len(sync_focus_regions(settings.NEXSE["FOCUS_REGIONS_FILE"])) > 0

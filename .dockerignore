@@ -1,0 +1,10 @@
+# Only backend/ and config/ are needed in the image. Never send secrets or data.
+*
+!backend/
+!config/
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage

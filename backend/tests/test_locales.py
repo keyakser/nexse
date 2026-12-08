@@ -3,10 +3,14 @@
 import json
 import re
 
+import pytest
 from django.conf import settings
 
 LOCALES = settings.REPO_DIR / "locales"
 PLACEHOLDER = "[TRANSLATION_NEEDED]"
+
+# locales/ is not copied into the backend Docker image; CI runs these on the checkout.
+pytestmark = pytest.mark.skipif(not LOCALES.exists(), reason="locales/ not available")
 
 
 def load(code):

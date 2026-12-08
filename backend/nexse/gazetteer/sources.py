@@ -101,8 +101,11 @@ def fetch(
         raise SourceError(f"offline and not cached: {url}")
     else:
         req = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT})  # noqa: S310
-        with urllib.request.urlopen(req, timeout=900) as resp:  # noqa: S310 - fixed https URLs
-            body = resp.read()
+        try:
+            with urllib.request.urlopen(req, timeout=900) as resp:  # noqa: S310 - fixed https URLs
+                body = resp.read()
+        except OSError as e:  # URLError and HTTPError are OSErrors
+            raise SourceError(f"download failed for {url}: {e}") from e
         path.write_bytes(body)
     return body, hashlib.sha256(body).hexdigest()
 

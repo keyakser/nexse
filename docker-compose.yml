@@ -2,10 +2,14 @@
 #   cp .env.example .env   # then edit secrets
 #   docker compose up -d --build
 #   docker compose exec web python manage.py migrate
-#   docker compose exec web python manage.py import_gazetteer --version 2026.12-1
+#   docker compose exec web python manage.py import_gazetteer --gazetteer-version 2026.12-1
 #
 # All data (database, audio, backups) stays on this machine. For the hosted
 # instance that machine must be in the EU (see docs/decisions/0001).
+
+# Fixed project name: the folder name may contain non-ASCII letters (Ş), which
+# Docker normalises inconsistently and would otherwise split into two projects.
+name: nexse
 
 services:
   db:
@@ -29,10 +33,10 @@ services:
     command: ["redis-server", "--save", "", "--appendonly", "no"]
 
   web: &backend
+    image: nexse-backend:local
     build:
-      context: ./backend
-      additional_contexts:
-        config: ./config
+      context: .
+      dockerfile: backend/Dockerfile
       args:
         DEV: ${DEV:-0}
     restart: unless-stopped

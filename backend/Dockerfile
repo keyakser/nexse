@@ -1,4 +1,5 @@
 # Nexşe backend (Django + GeoDjango). Also used for the worker.
+# Build context is the repository root:  docker build -f backend/Dockerfile .
 FROM python:3.12-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -11,15 +12,16 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends gdal-bin libgdal32 libgeos-c1v5 libproj25 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN useradd --create-home --uid 1000 nexse
+RUN useradd --create-home --uid 1000 nexse \
+    && mkdir -p /data && chown nexse:nexse /data
 WORKDIR /app
 
-COPY requirements.txt requirements-dev.txt ./
+COPY backend/requirements.txt backend/requirements-dev.txt ./
 ARG DEV=0
 RUN pip install -r requirements.txt && if [ "$DEV" = "1" ]; then pip install -r requirements-dev.txt; fi
 
-COPY . /app/backend
-COPY --from=config . /app/config
+COPY backend /app/backend
+COPY config /app/config
 WORKDIR /app/backend
 USER nexse
 

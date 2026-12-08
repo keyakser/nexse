@@ -1,7 +1,7 @@
 """Seed Kurdish (and official-script) names from OpenStreetMap tags.
 
-    python manage.py import_osm_names --version 2026.12-1
-    python manage.py import_osm_names --version 2026.12-1 --offline
+    python manage.py import_osm_names --gazetteer-version 2026.12-1
+    python manage.py import_osm_names --gazetteer-version 2026.12-1 --offline
 
 The Overpass response is cached so the import is reproducible. Every name is
 stored with its OSM relation id. Unclear matches are left *pending* for
@@ -39,14 +39,14 @@ from nexse.gazetteer.osm import (
     parse_overpass,
     same_unit,
 )
-from nexse.gazetteer.sources import fetch, load_config
+from nexse.gazetteer.sources import SourceError, fetch, load_config
 
 
 class Command(BaseCommand):
     help = "Import existing Kurdish place names from OSM name:ku/ckb/diq tags."
 
     def add_arguments(self, parser):  # type: ignore[no-untyped-def]
-        parser.add_argument("--version", required=True, help="Existing gazetteer version")
+        parser.add_argument("--gazetteer-version", required=True, help="Existing gazetteer version")
         parser.add_argument("--country", action="append")
         parser.add_argument("--config", default=settings.NEXSE["GAZETTEER_SOURCES_FILE"])
         parser.add_argument("--cache-dir", default=settings.NEXSE["GAZETTEER_CACHE_DIR"])
@@ -55,7 +55,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **opts):  # type: ignore[no-untyped-def]
         try:
-            version = GazetteerVersion.objects.get(version=opts["version"])
+            version = GazetteerVersion.objects.get(version=opts["gazetteer_version"])
         except GazetteerVersion.DoesNotExist as e:
             raise CommandError("unknown gazetteer version") from e
         cfg = load_config(opts["config"])
@@ -66,13 +66,16 @@ class Command(BaseCommand):
                 self.stderr.write(f"{code}: no osm_admin_levels configured, skipped")
                 continue
             query = overpass_query(code, [x for v in levels.values() for x in v])
-            body, sha = fetch(
-                OVERPASS_URL,
-                Path(opts["cache_dir"]),
-                opts["offline"],
-                data=urllib.parse.urlencode({"data": query}).encode(),
-                cache_key=f"{OVERPASS_URL}?{query}",
-            )
+            try:
+                body, sha = fetch(
+                    OVERPASS_URL,
+                    Path(opts["cache_dir"]),
+                    opts["offline"],
+                    data=urllib.parse.urlencode({"data": query}).encode(),
+                    cache_key=f"{OVERPASS_URL}?{query}",
+                )
+            except SourceError as e:
+                raise CommandError(str(e)) from e
             units = parse_overpass(json.loads(body))
             stats: Counter[str] = Counter()
             for osm in units:
