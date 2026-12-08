@@ -52,7 +52,12 @@ NEXSE = {
     ),
     "GAZETTEER_CACHE_DIR": env("NEXSE_GAZETTEER_CACHE_DIR", str(REPO_DIR / "data" / "gazetteer-cache")),
     # Self-hosted aggregate counters only, and off by default.
-    "AGGREGATE_COUNTERS_ENABLED": env_bool("NEXSE_AGGREGATE_COUNTERS", False),
+    # Project-wide totals on the home page. Shown only once the project has at
+    # least AGGREGATE_MIN_CONTRIBUTORS approved contributors (see ADR 0008).
+    "AGGREGATE_COUNTERS_ENABLED": env_bool("NEXSE_AGGREGATE_COUNTERS", True),
+    "AGGREGATE_MIN_CONTRIBUTORS": int(env("NEXSE_AGGREGATE_MIN_CONTRIBUTORS", "30")),
+    # Daily cap on votes per member (abuse limit).
+    "MEMBER_DAILY_VOTES": int(env("NEXSE_MEMBER_DAILY_VOTES", "300")),
     # Optional map layer: the Kurdistan Region as the union of these provinces.
     "KRI_PROVINCES": env_list("NEXSE_KRI_PROVINCES", "iq.dohuk,iq.erbil,iq.al-sulaimaniyah"),
     # Optional self-hosted MapLibre style (e.g. PMTiles basemap). Empty: no basemap.
@@ -92,6 +97,7 @@ INSTALLED_APPS = [
     "nexse.contributions",
     "nexse.validation",
     "nexse.releases",
+    "nexse.members",
 ]
 
 MIDDLEWARE = [

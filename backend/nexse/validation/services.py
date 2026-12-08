@@ -25,6 +25,7 @@ from nexse.lib.scripts import detect_script
 from nexse.validation.models import Flag, Review, Transcript, VariantGroup, VariationTag, VariationType
 
 VALIDATOR, LINGUIST, MODERATOR = "validator", "linguist", "moderator"
+REVIEW_ROLES = ("validator", "linguist", "moderator")
 REVIEWABLE_KINDS = (Recording.Kind.PROMPT, Recording.Kind.FREE_SPEECH)
 REJECT_REASONS = {
     "audio_quality": "Audio quality too poor",

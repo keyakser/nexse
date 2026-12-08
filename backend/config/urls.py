@@ -18,6 +18,7 @@ urlpatterns = [
     path("api/v1/", include("nexse.core.urls")),
     path("api/v1/gazetteer/", include("nexse.gazetteer.urls")),
     path("api/v1/map/", include("nexse.atlas.urls")),
+    path("api/v1/", include("nexse.members.urls")),
     path("api/v1/audio/<uuid:pk>", atlas.audio),
     path("api/v1/prompts/session", prompts.session),
     path("api/v1/contributions", contrib.create),

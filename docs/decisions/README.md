@@ -12,3 +12,4 @@ Copy `0000-template.md`, number it, and keep it short.
 | [0005](0005-withdrawal-and-tombstones.md) | Hashed withdrawal tokens, hard delete, id-only tombstones | accepted |
 | [0006](0006-no-ip-logging.md) | No IP addresses anywhere in logs; proxy strips forwarding headers | accepted |
 | [0007](0007-frontend-svelte-vite-spa.md) | Svelte 5 + Vite SPA served by Caddy (no SvelteKit) | accepted |
+| [0008](0008-optional-membership-and-leaderboard.md) | Optional membership, community review, opt-in leaderboard | accepted |

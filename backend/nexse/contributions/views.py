@@ -30,6 +30,10 @@ def create(request: HttpRequest) -> dict[str, str]:
     # No client address is available (by design): a global bucket stops floods.
     ratelimit.hit("create", "global", limit=120, window=60)
     contributor, upload_key, token = services.create_contributor(json_body(request))
+    member = getattr(request.user, "member", None) if request.user.is_authenticated else None
+    if member is not None:
+        contributor.member = member
+        contributor.save(update_fields=["member"])
     return {
         "contributor": str(contributor.id),
         "upload_key": upload_key,

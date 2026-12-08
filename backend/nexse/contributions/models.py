@@ -30,6 +30,11 @@ class AgeBand(models.TextChoices):
 class Contributor(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     pseudonym = models.CharField(max_length=64, blank=True)
+    # Set only when a logged-in member records. Never exposed publicly; used to
+    # stop self-review, for the member's own statistics and account deletion.
+    member = models.ForeignKey(
+        "members.Member", null=True, blank=True, on_delete=models.SET_NULL, related_name="contributions"
+    )
     age_band = models.CharField(max_length=8, choices=AgeBand.choices, blank=True)
     # Self-described; "prefer_not_to_say" is an explicit value, "" = not answered.
     gender = models.CharField(max_length=64, blank=True)

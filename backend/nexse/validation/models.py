@@ -23,7 +23,7 @@ class Review(models.Model):
         REJECT = "reject", "Reject"
 
     recording = models.ForeignKey(Recording, on_delete=models.CASCADE, related_name="reviews")
-    reviewer = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    reviewer = models.ForeignKey(User, on_delete=models.PROTECT, related_name="reviews_made")
     decision = models.CharField(max_length=8, choices=Decision.choices)
     # e.g. ["audio_quality", "prompt_mismatch", "personal_info", "label_implausible"]
     reasons = models.JSONField(default=list, blank=True)
