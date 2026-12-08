@@ -9,6 +9,7 @@ may be shown or released.
 from __future__ import annotations
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction
 
 from nexse.contributions.models import Contributor, Recording
@@ -41,6 +42,22 @@ def recompute() -> None:
         District.objects.filter(id=did).update(approved_contributor_count=n, is_public=n >= threshold)
     for pid, n in pc.items():
         Province.objects.filter(id=pid).update(approved_contributor_count=n, is_public=n >= threshold)
+    bump_version()
+
+
+VERSION_KEY = "atlas:version"
+
+
+def bump_version() -> None:
+    """Invalidate cached public map responses."""
+    try:
+        cache.incr(VERSION_KEY)
+    except ValueError:
+        cache.set(VERSION_KEY, 1, None)
+
+
+def version() -> int:
+    return int(cache.get_or_set(VERSION_KEY, 1, None) or 1)
 
 
 def level_for(contributor: Contributor) -> str:

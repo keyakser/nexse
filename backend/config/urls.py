@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from nexse.atlas import views as atlas
 from nexse.contributions import views as contrib
 from nexse.prompts import views as prompts
 
@@ -14,6 +15,8 @@ urlpatterns = [
     path("validate/", include("nexse.validation.urls")),
     path("api/v1/", include("nexse.core.urls")),
     path("api/v1/gazetteer/", include("nexse.gazetteer.urls")),
+    path("api/v1/map/", include("nexse.atlas.urls")),
+    path("api/v1/audio/<uuid:pk>", atlas.audio),
     path("api/v1/prompts/session", prompts.session),
     path("api/v1/contributions", contrib.create),
     path("api/v1/uploads", contrib.start_upload),

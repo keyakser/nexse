@@ -131,3 +131,88 @@ export interface Consent {
   fallback: boolean;
   text: string;
 }
+
+// --- Map API types -----------------------------------------------------------
+
+export interface KurdishName { variety: string; script: string; name: string }
+
+export interface UnitProps {
+  id: string;
+  name: string;
+  name_latin: string;
+  kurdish_names: KurdishName[];
+  public: boolean;
+  contributors: number;
+  centroid: [number, number];
+  country?: string;
+  province?: string;
+  focus?: boolean;
+}
+
+export interface FC {
+  type: 'FeatureCollection';
+  features: { type: 'Feature'; id: string; geometry: unknown; properties: UnitProps }[];
+}
+
+export interface MapRecording {
+  id: string;
+  kind: 'prompt' | 'free_speech';
+  prompt: number | null;
+  topic: string;
+  audio: string;
+  duration_ms: number | null;
+  local_alternative: boolean;
+  written_form: string;
+  script: string;
+  transcript: string;
+  standard: string;
+  gloss: string;
+  tags: string[];
+  variant_group: { id: number; label: string; form: string } | null;
+  level: 'district' | 'province';
+  place: string;
+}
+
+export interface MapPrompt {
+  id: number;
+  code: string;
+  type: 'read' | 'elicit';
+  text: string;
+  meaning: Texts;
+  concept_description: Texts;
+  recordings?: number;
+  variety?: string;
+}
+
+export interface UnitDetail {
+  unit: {
+    id: string;
+    name: string;
+    kurdish_names: KurdishName[];
+    level: 'district' | 'province';
+    contributors: number;
+    province?: { id: string; name: string; kurdish_names: KurdishName[] };
+    public_districts?: { id: string; name: string; contributors: number }[];
+  };
+  prompts: MapPrompt[];
+  recordings: MapRecording[];
+}
+
+export interface WordMap {
+  prompt: MapPrompt;
+  groups: { id: number; label: string; form: string }[];
+  units: { unit: string; groups: { group: number | null; recordings: number }[]; dominant: number | null }[];
+}
+
+export interface Spellings {
+  prompt: MapPrompt;
+  forms: { form: string; script: string; group: number | null; group_label: string | null; recordings: number }[];
+}
+
+export interface SearchResult {
+  places: { id: string; name: string; level: string; public: boolean; province?: string }[];
+  prompts: { id: number; code: string; text: string }[];
+  forms: { prompt: number; form: string; recordings: number }[];
+}
+
+export interface MapStats { k: number; kri_provinces: string[]; basemap_style_url: string }

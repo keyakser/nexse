@@ -15,8 +15,10 @@
   let seq = 0;
 
   function display(u: Unit): string {
-    const kurdish = u.kurdish_names.map((n) => n.name).filter((n) => n !== u.official_name);
-    return kurdish.length ? `${u.official_name} (${kurdish.join(' / ')})` : u.official_name;
+    const name = u.official_name || u.official_name_latin;
+    const latin = u.official_name_latin && u.official_name_latin !== name ? ` ${u.official_name_latin}` : '';
+    const kurdish = u.kurdish_names.map((n) => n.name).filter((n) => n !== name);
+    return `${name}${latin}${kurdish.length ? ` (${kurdish.join(' / ')})` : ''}`;
   }
 
   $effect(() => {

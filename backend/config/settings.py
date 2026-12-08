@@ -53,6 +53,10 @@ NEXSE = {
     "GAZETTEER_CACHE_DIR": env("NEXSE_GAZETTEER_CACHE_DIR", str(REPO_DIR / "data" / "gazetteer-cache")),
     # Self-hosted aggregate counters only, and off by default.
     "AGGREGATE_COUNTERS_ENABLED": env_bool("NEXSE_AGGREGATE_COUNTERS", False),
+    # Optional map layer: the Kurdistan Region as the union of these provinces.
+    "KRI_PROVINCES": env_list("NEXSE_KRI_PROVINCES", "iq.dohuk,iq.erbil,iq.al-sulaimaniyah"),
+    # Optional self-hosted MapLibre style (e.g. PMTiles basemap). Empty: no basemap.
+    "BASEMAP_STYLE_URL": env("NEXSE_BASEMAP_STYLE_URL", ""),
 }
 
 # UI languages. Order = language switcher order.
