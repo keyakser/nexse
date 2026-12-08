@@ -1,0 +1,33 @@
+{% extends "validation/base.html" %}
+{% block title %}Recording{% endblock %}
+{% block content %}
+<h1>Recording <small class="muted">{{ rec.get_status_display }}</small></h1>
+{% include "validation/_recording_info.html" %}
+
+<h2>Text layers</h2>
+{% if transcripts %}<table><tr><th>Layer</th><th>Language</th><th>Text</th><th>Version</th><th>By</th></tr>
+{% for t in transcripts %}<tr><td>{{ t.get_kind_display }}</td><td>{{ t.language }}</td><td dir="auto">{{ t.text }}</td><td>v{{ t.version }}</td><td>{{ t.author_role }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">None yet.</p>{% endif %}
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="transcript">
+  <select name="kind">{% for v, l in text_kinds %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+  <input type="text" name="language" maxlength="8" placeholder="lang (e.g. {{ rec.contributor.variety.code }}, tr, en)">
+  <input type="text" name="text" maxlength="2000" dir="auto" required placeholder="Text">
+  <button>Add version</button>
+</form>
+<details><summary>Full history</summary><ul>{% for t in history %}<li>{{ t.kind }}/{{ t.language }} v{{ t.version }} ({{ t.author_role }}, {{ t.created_at|date:"Y-m-d" }}): <span dir="auto">{{ t.text }}</span></li>{% endfor %}</ul></details>
+
+<h2>Variation tags</h2>
+<ul>{% for tag in tags %}<li>{{ tag.get_type_display }}{% if tag.note %}: {{ tag.note }}{% endif %}
+  <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="retract"><input type="hidden" name="tag" value="{{ tag.pk }}"><button class="link">retract</button></form></li>
+{% empty %}<li class="muted">None.</li>{% endfor %}</ul>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="tag">
+  <select name="type">{% for v, l in tag_types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+  <input type="text" name="note" maxlength="500" placeholder="Note (optional)"><button>Add tag</button>
+</form>
+
+<h2>Flag</h2>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="flag">
+  <select name="reason">{% for v, l in flag_reasons %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+  <input type="text" name="note" maxlength="500" placeholder="Note (no personal data)"><button>Flag</button>
+</form>
+{% endblock %}

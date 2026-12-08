@@ -1,0 +1,26 @@
+{% extends "validation/base.html" %}
+{% block title %}{{ prompt.code }}{% endblock %}
+{% block content %}
+<h1>{{ prompt.code }}</h1>
+{% if prompt.text %}<p class="prompt-text" dir="auto">{{ prompt.text }}</p>{% endif %}
+<form method="post">{% csrf_token %}
+{% for b in buckets %}
+  <fieldset class="bucket"><legend>Suggested bucket: <span dir="auto">{{ b.forms|join:" · "|default:"(no written form)" }}</span> — {{ b.recordings|length }}</legend>
+  <table>{% for r in b.recordings %}<tr>
+    <td><input type="checkbox" name="recordings" value="{{ r.pk }}" aria-label="select recording"></td>
+    <td dir="auto">{{ r.local_written_form|default:"—" }}</td>
+    <td>{{ r.contributor.province.official_name }}{% if r.contributor.district %} / {{ r.contributor.district.official_name }}{% endif %}</td>
+    <td>{% if r.variant_group %}{{ r.variant_group.label }}{% else %}<span class="muted">ungrouped</span>{% endif %}</td>
+    <td><audio controls preload="none" src="{% url 'validation:audio' r.pk %}"></audio></td>
+  </tr>{% endfor %}</table>
+  </fieldset>
+{% empty %}<p>No approved recordings yet.</p>{% endfor %}
+<fieldset><legend>Assign selected recordings</legend>
+  <label>Existing group <select name="group"><option value="none">Remove from group</option>{% for g in groups %}<option value="{{ g.pk }}">{{ g.label }} ({{ g.n }})</option>{% endfor %}</select></label>
+  <p>or create a new group:</p>
+  <label>Label <input type="text" name="new_label" maxlength="200"></label>
+  <label>Representative form <input type="text" name="new_form" maxlength="200" dir="auto"></label>
+  <button>Apply</button>
+</fieldset>
+</form>
+{% endblock %}

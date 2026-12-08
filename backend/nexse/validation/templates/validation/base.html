@@ -1,0 +1,26 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Review{% endblock %} · Nexşe</title>
+  <link rel="stylesheet" href="{% static 'validation/validate.css' %}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{% url 'validation:dashboard' %}">Nexşe review</a>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'validation:review' %}">Review queue</a>
+    <a href="{% url 'validation:variants' %}">Variant groups</a>
+    <a href="{% url 'validation:flags' %}">Flags</a>
+  </nav>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out {{ user.username }}</button></form>
+  {% endif %}
+</header>
+<main>
+  {% for m in messages %}<p class="msg {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

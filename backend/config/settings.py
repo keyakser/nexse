@@ -264,3 +264,7 @@ AUDIO = {
     "FREE_SPEECH_MAX_MS": 180_000,
     "UPLOAD_KEY_DAYS": 14,
 }
+
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/validate/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"

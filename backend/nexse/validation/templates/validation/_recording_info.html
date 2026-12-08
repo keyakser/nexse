@@ -1,0 +1,16 @@
+<dl class="info">
+  <dt>Kind</dt><dd>{{ rec.get_kind_display }}</dd>
+  {% if rec.prompt %}
+  <dt>Prompt</dt><dd>{{ rec.prompt.code }} ({{ rec.prompt.get_type_display }})
+    {% if rec.prompt.text %}<div class="prompt-text" dir="auto">{{ rec.prompt.text }}</div>{% endif %}
+    {% if rec.prompt.meaning_texts.en %}<div class="muted">Meaning: {{ rec.prompt.meaning_texts.en }}</div>{% endif %}
+  </dd>
+  {% endif %}
+  {% if rec.free_speech_topic %}<dt>Topic</dt><dd>{{ rec.free_speech_topic }}</dd>{% endif %}
+  <dt>Variety</dt><dd>{{ rec.contributor.variety.code }}{% if rec.contributor.local_speech_label %} — own label: <span dir="auto">{{ rec.contributor.local_speech_label }}</span>{% endif %}</dd>
+  <dt>Place</dt><dd>{{ rec.contributor.province.official_name }}{% if rec.contributor.district %} / {{ rec.contributor.district.official_name }}{% endif %}</dd>
+  {% if rec.is_local_alternative %}<dt>Local alternative</dt><dd>yes: the speaker says this differently</dd>{% endif %}
+  <dt>Written form</dt><dd dir="auto">{% if rec.local_written_form %}{{ rec.local_written_form }}{% if rec.local_written_form_flagged %} <span class="badge">hidden</span>{% endif %}{% else %}<span class="muted">none</span>{% endif %}</dd>
+  <dt>Duration</dt><dd>{% if rec.duration_ms %}{{ rec.duration_ms }} ms{% else %}?{% endif %}</dd>
+</dl>
+<audio controls preload="metadata" src="{% url 'validation:audio' rec.pk %}"></audio>

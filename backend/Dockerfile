@@ -29,4 +29,4 @@ USER nexse
 
 EXPOSE 8000
 # No access log (--access-logfile not set): gunicorn would log client IPs.
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--error-logfile", "-"]
+CMD ["./entrypoint.sh"]

@@ -1,0 +1,9 @@
+{% extends "validation/base.html" %}
+{% block title %}Variant groups{% endblock %}
+{% block content %}
+<h1>Variant groups</h1>
+<p class="muted">Group approved recordings of the same prompt by the form people use. Grouping is always a human decision; the tool only suggests exact matches after ignoring accents and letter case.</p>
+<table><tr><th>Variety</th><th>Prompt</th><th>Approved</th><th>Not yet grouped</th></tr>
+{% for p in prompts %}<tr><td>{{ p.prompt_set.variety.code }}</td><td><a href="{% url 'validation:variants_prompt' p.pk %}">{{ p.code }}</a></td><td>{{ p.approved }}</td><td>{{ p.ungrouped }}</td></tr>
+{% empty %}<tr><td colspan="4">No active prompt set.</td></tr>{% endfor %}</table>
+{% endblock %}

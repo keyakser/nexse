@@ -1,0 +1,15 @@
+{% extends "validation/base.html" %}
+{% block content %}
+<h1>Review dashboard</h1>
+<ul class="cards">
+  {% if roles.validator or roles.linguist %}<li><a href="{% url 'validation:review' %}"><strong>{{ queue }}</strong> recordings waiting for your review</a></li>{% endif %}
+  {% if roles.linguist %}<li><a href="{% url 'validation:variants' %}">Group variant forms</a> ({{ approved }} approved recordings)</li>{% endif %}
+  {% if roles.moderator %}<li><a href="{% url 'validation:flags' %}"><strong>{{ open_flags }}</strong> open flags</a></li>{% endif %}
+</ul>
+<h2>Guidelines</h2>
+<ul>
+  <li>Approve if the speech is audible and matches the prompt in meaning. Local forms that differ from the standard are <em>welcome</em>; never reject a recording for being "non-standard".</li>
+  <li>Reject only for the listed reasons. If you hear names, addresses or phone numbers, reject with "personal information" and flag it.</li>
+  <li>Every recording needs two independent approvals. You do not see other reviewers' decisions.</li>
+</ul>
+{% endblock %}

@@ -1,0 +1,35 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f7f5f0; color: #1d2321; line-height: 1.5; }
+header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: .6rem 1rem; background: #fff; border-bottom: 1px solid #d8d3c8; }
+header nav { display: flex; gap: 1rem; flex: 1; }
+.brand { font-weight: 700; color: #1f5f5b; text-decoration: none; }
+main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+a { color: #1f5f5b; }
+button { font: inherit; padding: .45rem .9rem; border-radius: 8px; border: 1px solid #1f5f5b; background: #1f5f5b; color: #fff; cursor: pointer; min-height: 40px; }
+button.secondary, button.link { background: transparent; color: #1f5f5b; }
+button.link { border: 0; text-decoration: underline; min-height: 0; padding: 0; }
+button.approve { background: #2d6a2f; border-color: #2d6a2f; }
+button.reject { background: #a3261d; border-color: #a3261d; }
+:focus-visible { outline: 3px solid #e0a83b; outline-offset: 2px; }
+input, select, textarea { font: inherit; padding: .4rem; border: 1px solid #d8d3c8; border-radius: 6px; max-width: 100%; }
+textarea { width: 100%; }
+fieldset { border: 1px solid #d8d3c8; border-radius: 8px; margin: .8rem 0; }
+label.check { display: inline-flex; gap: .3rem; margin-inline-end: 1rem; }
+.buttons { display: flex; gap: 1rem; margin: 1rem 0; }
+.buttons button { font-size: 1.1rem; padding: .7rem 1.6rem; }
+dl.info { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; background: #fff; border: 1px solid #d8d3c8; border-radius: 8px; padding: .8rem; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+.prompt-text { font-size: 1.4rem; }
+audio { width: 100%; max-width: 28rem; margin: .5rem 0; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+td, th { border-bottom: 1px solid #eee; padding: .35rem; text-align: start; vertical-align: middle; }
+.muted { color: #56605c; }
+.badge { background: #fbe9e7; color: #a3261d; border-radius: 99px; padding: 0 .5rem; font-size: .8rem; }
+.msg { padding: .5rem .8rem; border-radius: 6px; background: #e8f3e8; }
+.msg.error { background: #fbe9e7; }
+.card { background: #fff; border: 1px solid #d8d3c8; border-radius: 8px; padding: .8rem; margin: .8rem 0; }
+ul.cards { list-style: none; padding: 0; display: grid; gap: .6rem; }
+ul.cards li { background: #fff; border: 1px solid #d8d3c8; border-radius: 8px; padding: .8rem; }
+form.inline { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .4rem 0; }
+form.inline input[type=text] { flex: 1; min-width: 10rem; }
+.bucket audio { width: 14rem; }

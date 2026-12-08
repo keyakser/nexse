@@ -1,0 +1,17 @@
+{% extends "validation/base.html" %}
+{% block title %}Flags{% endblock %}
+{% block content %}
+<h1>Open flags</h1>
+{% for f in flags %}
+<section class="card">
+  <p><strong>{{ f.get_reason_display }}</strong> · {{ f.created_at|date:"Y-m-d" }} · recording <a href="{% url 'validation:recording' f.recording_id %}">{{ f.recording_id|truncatechars:13 }}</a> ({{ f.recording.get_status_display }})</p>
+  {% if f.note %}<p>{{ f.note }}</p>{% endif %}
+  <audio controls preload="none" src="{% url 'validation:audio' f.recording_id %}"></audio>
+  <form method="post" action="{% url 'validation:resolve_flag' f.pk %}" class="inline">{% csrf_token %}
+    <button name="action" value="dismiss" class="secondary">Dismiss</button>
+    <button name="action" value="hide_written_form">Hide written form</button>
+    <button name="action" value="hide_recording" class="reject">Hide recording</button>
+  </form>
+</section>
+{% empty %}<p>No open flags.</p>{% endfor %}
+{% endblock %}

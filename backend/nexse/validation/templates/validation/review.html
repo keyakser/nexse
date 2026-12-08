@@ -1,0 +1,32 @@
+{% extends "validation/base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+{% if not rec %}
+  <p>Nothing waiting for you. Thank you!</p>
+{% else %}
+<p class="muted">{{ remaining }} waiting for you.</p>
+{% include "validation/_recording_info.html" %}
+<form method="post" class="review">{% csrf_token %}
+  <input type="hidden" name="recording" value="{{ rec.pk }}">
+  <fieldset><legend>Transcript (optional)</legend>
+    <textarea name="transcript" rows="2" dir="auto" placeholder="Write exactly what you hear, in any script"></textarea>
+  </fieldset>
+  <fieldset><legend>Variation (optional)</legend>
+    {% for value, label in tag_types %}<label class="check"><input type="checkbox" name="tags" value="{{ value }}"> {{ label }}</label>{% endfor %}
+  </fieldset>
+  <fieldset><legend>Reasons (required to reject)</legend>
+    {% for value, label in reject_reasons %}<label class="check"><input type="checkbox" name="reasons" value="{{ value }}"> {{ label }}</label>{% endfor %}
+  </fieldset>
+  <fieldset><legend>Flag for a moderator (optional)</legend>
+    <select name="flag"><option value="">No flag</option>{% for value, label in flag_reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+    <input type="text" name="flag_note" maxlength="500" placeholder="Note (no personal data)">
+  </fieldset>
+  <div class="buttons">
+    <button name="decision" value="approve" class="approve">Approve</button>
+    <button name="decision" value="reject" class="reject">Reject</button>
+  </div>
+</form>
+<p><a href="{% url 'validation:recording' rec.pk %}">Open details</a></p>
+{% endif %}
+{% endblock %}
