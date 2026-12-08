@@ -14,7 +14,7 @@ prompts/sets/<variety>/<version>.yaml      e.g. prompts/sets/kmr/2027.01.yaml
 
 Versions are never edited once imported into a live instance: publish a new
 version instead. Every recording points to the exact prompt it was made with, so
-old versions must stay available. The importer (milestone 6) stores the file's
+old versions must stay available. The importer (`manage.py import_prompts` or Admin → Prompt sets → Import) stores the file's
 SHA-256 with the set.
 
 ## Two kinds of prompts

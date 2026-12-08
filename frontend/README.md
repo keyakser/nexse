@@ -1,13 +1,39 @@
 # Nexşe frontend
 
-SvelteKit progressive web app, built in **milestone 2** (contributor flow) and
-**milestone 5** (public map). Planned constraints:
+Svelte 5 + Vite single-page app ([ADR 0007](../docs/decisions/0007-frontend-svelte-vite-spa.md)),
+built into static files and served by Caddy (`frontend/Dockerfile`).
 
-* first contributor screen under 200 KB of JavaScript (gzip), usable on a cheap
-  Android phone over 3G;
-* offline-first: recordings in IndexedDB, resumable chunked upload;
-* self-hosted fonts covering Kurdish Latin (ê î û ç ş) and Arabic script;
-* RTL layout for Sorani, Arabic and Persian;
-* no external requests: no CDNs, analytics, or commercial tile APIs
-  (MapLibre GL with a self-hosted PMTiles file);
-* UI strings from `../locales/*.json`.
+| Route | What |
+| --- | --- |
+| `/` | Landing page |
+| `/contribute` | Variety → place → about you → consent → recording → free speech → withdrawal code |
+| `/map` | Voice map, compare mode, word map, spellings, search (MapLibre loaded on demand) |
+| `/withdraw` | Withdraw with the code (code may be in the URL fragment, never sent in a URL query) |
+| `/about`, `/privacy` | Short texts; full privacy notice in `PRIVACY.md` |
+
+Constraints, all checked in CI:
+
+* first-screen JavaScript under 200 KB gzip (`scripts/budget.mjs`, currently ~37 KB);
+* `svelte-check --fail-on-warnings` (types and Svelte's accessibility warnings);
+* no external origins in the build (no CDN, analytics or tile APIs).
+
+Other properties: recordings are queued in IndexedDB and uploaded in 1 MB chunks
+with resume (`src/lib/queue.ts`); a small service worker caches the app shell;
+fonts (Noto Sans, Noto Naskh Arabic) are bundled; `dir="rtl"` for Sorani, Arabic
+and Persian; strings come from `../locales/*.json`, with English shown when a
+string still says `[TRANSLATION_NEEDED]`.
+
+## Develop
+
+Node 22. With the backend running on port 8000:
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+Vite proxies `/api` to `http://localhost:8000`. `npm run check` and
+`npm run build` run the same checks as CI.

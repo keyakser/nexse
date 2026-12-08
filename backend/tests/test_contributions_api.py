@@ -250,3 +250,35 @@ def test_prompt_session_mixes_types(prompt_set):
 def test_withdraw_rejects_garbage():
     assert post(Client(), "/api/v1/withdraw", {"token": "abc"}).status_code == 404
     assert post(Client(), "/api/v1/withdraw", {}).status_code == 400
+
+
+def test_cleanup_uploads(place, prompt_set):
+    import datetime
+
+    from django.core.management import call_command
+    from django.utils import timezone
+
+    from nexse.contributions.models import UploadSession
+
+    prov, ds = place
+    c = Client()
+    created = create(c, prov, ds[0])
+    r = post(
+        c, "/api/v1/uploads", {"kind": "free_speech", "size": 10, "sha256": "a" * 64}, created["upload_key"]
+    )
+    assert r.status_code == 200
+    old = timezone.now() - datetime.timedelta(days=10)
+    UploadSession.objects.update(created_at=old)
+    Contributor.objects.update(upload_key_expires_at=old)
+    call_command("cleanup_uploads")
+    assert UploadSession.objects.count() == 0
+    assert Contributor.objects.get().upload_key_hash is None
+    assert (
+        post(
+            c,
+            "/api/v1/uploads",
+            {"kind": "free_speech", "size": 1, "sha256": "a" * 64},
+            created["upload_key"],
+        ).status_code
+        == 401
+    )

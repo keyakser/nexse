@@ -38,7 +38,7 @@ It is a living document; update it whenever a feature changes.
 * Email only to send the withdrawal link, then deleted.
 * No IP addresses in application logs; the proxy strips `X-Forwarded-For` before the
   app sees requests (see `deploy/`). Postgres connection logging stays off.
-* Audio container metadata is stripped (milestone 3).
+* Audio container metadata is stripped before anything is stored (ffmpeg `-map_metadata -1`).
 * No third-party scripts, fonts, CDNs, analytics or tile APIs, which would leak who
   visits and listens. Map tiles are self-hosted (PMTiles).
 
@@ -99,9 +99,9 @@ never included in releases; it exists only as evidence of consent.
 ### Integrity and abuse
 
 * Two-approval rule before anything becomes public.
-* Rate limiting with short-lived hashed keys (no stored IPs) (milestone 8).
+* Rate limiting without client addresses: global per-endpoint buckets and per-upload-key buckets.
 * Flags for abuse, wrong labels, personal data.
-* Admin audit log without personal data (milestone 6).
+* Admin and moderator audit log that records ids and field names, never values.
 * Strict CSP, CSRF protection, upload size and type limits, dependency audit in CI.
 * Releases are reproducible and checksummed.
 

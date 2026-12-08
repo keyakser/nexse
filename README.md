@@ -8,8 +8,10 @@ Iraq, Iran and Syria. On a public map, anyone can hear how the same sentence or
 meaning sounds in different places. All recordings and metadata are published as a
 versioned, openly licensed dataset.
 
-> Status: **milestone 1 of 8** (skeleton, data model, gazetteer). There is no
-> contributor UI or map yet. See [Milestones](#milestones).
+> Status: **all 8 milestones implemented**, not yet launched. Before launch it
+> needs real prompts from linguists, Kurdish translations, a legal review of the
+> privacy notice and consent text, and an independent security review. See
+> [docs/security-review.md](docs/security-review.md).
 
 ## Why
 
@@ -53,34 +55,47 @@ cp .env.example .env
 ```
 
 Edit `.env`: set `NEXSE_SECRET_KEY`, `POSTGRES_PASSWORD`, and `NEXSE_DEBUG=1` / `DEV=1`
-for development. Then:
+for development (`NEXSE_DOMAIN=http://localhost` serves plain HTTP locally). Then:
 
 ```bash
 docker compose up -d --build
 ```
 
-```bash
-docker compose exec web python manage.py migrate
-```
+Migrations run when the web container starts. Load the boundaries and focus
+regions, create an admin, and (development only) synthetic demo data:
 
 ```bash
 docker compose exec web python manage.py import_gazetteer --gazetteer-version 2026.12-1
 ```
 
 ```bash
-docker compose exec web python manage.py import_osm_names --gazetteer-version 2026.12-1
+docker compose exec web python manage.py sync_focus_regions
 ```
 
 ```bash
 docker compose exec web python manage.py createsuperuser
 ```
 
-The admin is at `https://localhost/admin/`, and the gazetteer API at
-`https://localhost/api/v1/gazetteer/countries`.
+```bash
+docker compose exec web python manage.py seed_demo
+```
+
+`seed_demo` activates the placeholder prompt set and adds approved recordings
+that are **sine tones**, with written forms like `DEMO_FORM_1_A`. No real voices,
+no Kurdish text.
+
+| URL | What |
+| --- | --- |
+| http://localhost/ | Landing page |
+| http://localhost/contribute | Contributor flow (needs a microphone; use a normal browser) |
+| http://localhost/map | Voice map, compare mode, word map, spellings |
+| http://localhost/withdraw | Withdraw with the secret code |
+| http://localhost/validate/ | Reviewers (validator / linguist / moderator groups) |
+| http://localhost/admin/ | Administration; translation status at `/admin/translations/` |
 
 The gazetteer import downloads about 100 MB of boundary files from geoBoundaries
-(pinned snapshot) and one Overpass query per country. Files are cached in the
-`app-data` volume, so later runs can use `--offline`.
+(pinned snapshot). Files are cached in the `app-data` volume, so later runs can
+use `--offline`.
 
 Run the tests:
 
@@ -88,31 +103,48 @@ Run the tests:
 docker compose exec web pytest
 ```
 
+Build a dataset release:
+
+```bash
+docker compose exec web python manage.py build_release v2027.01 --out /data/releases --archive
+```
+
+For production, follow [docs/deployment.md](docs/deployment.md).
+
 ## Repository layout
 
 ```
 backend/            Django + GeoDjango API, admin, importers, tests
   nexse/lib/        pure-Python rules: k-anonymity, tokens, text folding (100% tested)
   nexse/gazetteer/  countries, provinces, districts, place names, importers
-  nexse/contributions, prompts, validation, releases
+  nexse/contributions/  contributors, uploads, audio pipeline, withdrawal, demo seed
+  nexse/prompts/        prompt sets (immutable versions) and import
+  nexse/validation/     review workflow, transcripts, tags, flags, variant groups, /validate pages
+  nexse/atlas/          public map API (k-anonymity applied)
+  nexse/releases/       dataset release builder
 config/             focus_regions.yaml, gazetteer_sources.yaml (team-maintained)
 prompts/            prompt sets authored by linguists (placeholders for now)
 locales/            UI strings (English and Turkish filled, Kurdish placeholders)
 deploy/             Caddy and nginx examples with IP logging disabled
 docs/               architecture, threat model, geography, decisions (ADRs)
-frontend/           SvelteKit PWA (milestone 2)
+frontend/           Svelte 5 + Vite PWA: contributor flow and map (served by Caddy)
 ```
 
 ## Milestones
 
-1. **Skeleton, data model, gazetteer** (this milestone)
-2. Contributor flow (consent, prompts, offline recording, upload, withdrawal)
-3. Audio pipeline and object storage
-4. Validation (two approvals, transcripts, variation tags, variant groups)
-5. Public map (compare mode, word map, spelling view, k-anonymity, RTL)
-6. Admin (prompt import, consent versions, translations, audit log)
-7. Dataset releases (manifest, DATASHEET, Common Voice–compatible manifest)
-8. Hardening (accessibility, performance, security review, end-to-end test)
+All implemented:
+
+1. ✅ Skeleton, data model, gazetteer
+2. ✅ Contributor flow (consent, prompts, offline recording, upload, withdrawal)
+3. ✅ Audio pipeline (metadata stripping, Opus stream, 16 kHz FLAC) and storage
+4. ✅ Validation (two approvals, transcripts, variation tags, flags, variant groups)
+5. ✅ Public map (compare mode, word map, spelling view, k-anonymity, RTL)
+6. ✅ Admin (prompt import, consent versions, translation status, audit log)
+7. ✅ Dataset releases (manifest, DATASHEET, Common Voice–compatible manifest)
+8. ✅ Hardening (accessibility pass, JS budget in CI, security review, end-to-end test, deployment guide)
+
+Still needed from people, not code: prompts, Kurdish translations, Kurdish
+place names, legal review, reviewers.
 
 ## Licences
 

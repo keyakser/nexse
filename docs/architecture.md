@@ -33,7 +33,7 @@ small VPS.
 | Jobs | Celery + Redis | Audio transcoding, k-anonymity recompute, releases |
 | Audio | ffmpeg (M3) | Original kept; Opus for streaming; 16 kHz FLAC for dataset |
 | Storage | local filesystem or S3-compatible | chosen by config; EU-only for the hosted instance |
-| Frontend | SvelteKit PWA (M2) | First screen < 200 KB JS gzip; offline queue in IndexedDB |
+| Frontend | Svelte 5 + Vite PWA ([ADR 0007](decisions/0007-frontend-svelte-vite-spa.md)) | First screen < 200 KB JS gzip; offline queue in IndexedDB |
 | Map | MapLibre GL + self-hosted Protomaps PMTiles (M5) | No commercial tile API |
 | Proxy | Caddy (nginx example provided) | TLS, no IP logging |
 | CI | GitHub Actions | lint, types, tests, migrations check, audit, image build |
