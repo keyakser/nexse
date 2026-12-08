@@ -108,6 +108,7 @@ script, each with its source:
 
 * OpenStreetMap tags `name:ku`, `name:kmr` (Kurmanji), `name:ckb` (Sorani),
   `name:diq`, `name:zza` (Zazaki), imported by `import_osm_names`;
+* Wikidata labels `ku`, `ckb`, `diq` (CC0), imported by `import_wikidata_names`;
 * lists supplied by the project team;
 * moderators.
 
@@ -116,6 +117,20 @@ from OSM is accepted automatically only when the OSM element clearly is the same
 unit (its Latin name matches ours after folding) and the name is in the expected
 script. Everything else waits for a moderator. Units with no accepted Kurdish name
 appear in the admin's **"missing Kurdish name"** queue.
+
+### Names in the UI language
+
+`import_wikidata_names` also stores the unit's Wikidata labels in Turkish,
+English, Arabic and Persian (`AdminUnit.display_names`, with `wikidata_id`). The
+map shows a place in the visitor's UI language: those labels for tr/en/ar/fa,
+the accepted Kurdish name for kmr/ckb/zza, and otherwise the official name. Only
+fixed admin words ("District", "ili", "محافظة" …) are trimmed from labels.
+
+Provinces are matched to Wikidata by name (our ISO codes from geoBoundaries are
+partly outdated), districts by name within their province. Only exact matches
+get display names; fuzzy matches only produce *pending* Kurdish names for
+moderators. Responses are cached (`--cache-dir`) so a rerun can be `--offline`;
+`--reset` clears an earlier import for a country.
 
 Both names are shown side by side and both are searchable. Search ignores accents,
 case and common spelling variants in both scripts: `Sirnak` finds `Şırnak`, `Hewler`

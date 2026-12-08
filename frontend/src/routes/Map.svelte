@@ -6,7 +6,7 @@
     api, ApiError, type FC, type KurdishName, type MapPrompt, type MapStats, type SearchResult,
     type Spellings, type UnitDetail, type WordMap,
   } from '../lib/api';
-  import { i18n, pick, t } from '../lib/i18n.svelte';
+  import { i18n, pick, placeName, t } from '../lib/i18n.svelte';
   import UnitPanel from '../components/UnitPanel.svelte';
 
   // Okabe–Ito: distinguishable with common colour-vision deficiencies.
@@ -218,8 +218,9 @@
       el.className = 'map-label' + (p.public ? ' public' : '');
       el.type = 'button';
       el.tabIndex = -1; // the list below is the keyboard route
-      const k = kurdish(p.kurdish_names, p.name);
-      el.textContent = k ? `${p.name} · ${k}` : p.name;
+      const own = placeName(p);
+      const k = own === p.name ? kurdish(p.kurdish_names, p.name) : '';
+      el.textContent = k ? `${own} · ${k}` : own;
       if (p.public) el.addEventListener('click', () => void selectUnit(p.id));
       markers.push(new maplibregl.Marker({ element: el }).setLngLat(p.centroid).addTo(map));
     }
@@ -330,8 +331,8 @@
       <div class="card results">
         {#if results.places.length}<h3>{t('map.search_places')}</h3>
           <ul>{#each results.places as p (p.id)}<li>
-            {#if p.public}<button class="link" onclick={() => { query = ''; mode = 'place'; void selectUnit(p.id); }}>{p.name}</button>
-            {:else}<span class="muted">{p.name}</span>{/if}</li>{/each}</ul>{/if}
+            {#if p.public}<button class="link" onclick={() => { query = ''; mode = 'place'; void selectUnit(p.id); }}>{placeName(p)}</button>
+            {:else}<span class="muted">{placeName(p)}</span>{/if}</li>{/each}</ul>{/if}
         {#if results.forms.length}<h3>{t('map.search_forms')}</h3>
           <ul>{#each results.forms as f, i (i)}<li><button class="link" dir="auto" onclick={() => openPrompt(f.prompt)}>{f.form}</button> ({f.recordings})</li>{/each}</ul>{/if}
         {#if results.prompts.length}<h3>{t('map.search_prompts')}</h3>
@@ -359,7 +360,7 @@
           {#each [compareA, selected] as d, i (i)}
             <div>
               {#if d}
-                <h2>{d.unit.name}</h2>
+                <h2>{placeName(d.unit)}</h2>
                 <UnitPanel detail={d} compact />
               {/if}
             </div>
@@ -367,20 +368,20 @@
         </div>
         <button class="secondary" onclick={endCompare}>{t('map.compare_end')}</button>
       {:else if selected}
-        <h1 id="panel-heading" tabindex="-1">{selected.unit.name}</h1>
+        <h1 id="panel-heading" tabindex="-1">{placeName(selected.unit)}</h1>
         {#if kurdish(selected.unit.kurdish_names, selected.unit.name)}<p class="kn" dir="auto">{kurdish(selected.unit.kurdish_names, selected.unit.name)}</p>{/if}
         <p class="muted">
-          {#if selected.unit.province}{selected.unit.province.name} · {/if}{t('map.contributors', { n: selected.unit.contributors })}
+          {#if selected.unit.province}{placeName(selected.unit.province)} · {/if}{t('map.contributors', { n: selected.unit.contributors })}
         </p>
         {#if selected.unit.public_districts?.length}
-          <p>{#each selected.unit.public_districts as d, i (d.id)}{i ? ' · ' : ''}<button class="link" onclick={() => selectUnit(d.id, false)}>{d.name}</button>{/each}</p>
+          <p>{#each selected.unit.public_districts as d, i (d.id)}{i ? ' · ' : ''}<button class="link" onclick={() => selectUnit(d.id, false)}>{placeName(d)}</button>{/each}</p>
         {/if}
         <div class="row">
           <button class="secondary" onclick={startCompare}>{t('map.compare_pick')}</button>
           <button class="secondary" onclick={() => { selected = null; highlight(); setUrl(); }}>{t('map.back_overview')}</button>
         </div>
         {#if selected.unit.level === 'province' && selected.recordings.length}
-          <h2>{t('map.province_aggregate', { province: selected.unit.name })}</h2>
+          <h2>{t('map.province_aggregate', { province: placeName(selected.unit) })}</h2>
         {/if}
         {#if selected.unit.level === 'district' || selected.recordings.length || !selected.unit.public_districts?.length}
           <UnitPanel detail={selected} />
@@ -395,7 +396,7 @@
         {:else}
           <ul class="places">
             {#each publicProvinces as p (p.id)}
-              <li><button class="link" onclick={() => selectUnit(p.id)}>{p.name}</button>
+              <li><button class="link" onclick={() => selectUnit(p.id)}>{placeName(p)}</button>
                 <span class="muted">{t('map.contributors', { n: p.contributors })}</span></li>
             {/each}
           </ul>

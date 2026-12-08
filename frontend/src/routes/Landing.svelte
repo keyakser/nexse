@@ -2,14 +2,14 @@
   import { onMount } from 'svelte';
   import { api, type MapPrompt } from '../lib/api';
   import { config } from '../lib/config.svelte';
-  import { i18n, pick, t } from '../lib/i18n.svelte';
+  import { i18n, pick, placeName, t } from '../lib/i18n.svelte';
   import { navigate } from '../lib/router.svelte';
   import { player, toggle } from '../lib/player.svelte';
   import Weave from '../components/Weave.svelte';
   import Icon from '../components/Icon.svelte';
   import MiniMap from '../components/MiniMap.svelte';
 
-  interface Clip { id: string; audio: string; unit: string; place: string; province: string }
+  interface Clip { id: string; audio: string; unit: string; place: string; province: string; place_names?: Record<string, string>; province_names?: Record<string, string> }
   let sample = $state<{ prompt: MapPrompt | null; recordings: Clip[] } | null>(null);
   let stats = $state<{ recordings?: number; public_districts?: number } | null>(null);
   let board = $state<{ rank: number; display_name: string; count: number }[]>([]);
@@ -136,8 +136,8 @@
           {#each sample?.recordings ?? [] as c (c.id)}
             {@const on = player.current === c.id && player.playing}
             <div class="place-card">
-              <div class="pc-top"><span class="strong">{c.place || c.province}</span><span class="badge">{t('home.on_map')}</span></div>
-              <span class="muted small">{c.place ? c.province : t('home.somewhere_in', { province: c.province })}</span>
+              <div class="pc-top"><span class="strong">{c.place ? placeName({ name: c.place, names: c.place_names }) : placeName({ name: c.province, names: c.province_names })}</span><span class="badge">{t('home.on_map')}</span></div>
+              <span class="muted small">{c.place ? placeName({ name: c.province, names: c.province_names }) : t('home.somewhere_in', { province: placeName({ name: c.province, names: c.province_names }) })}</span>
               <div class="pc-wave"><Weave seed={c.id} bars={36} progress={player.current === c.id ? player.progress : 0} /></div>
               <button class="play" aria-pressed={on} onclick={() => toggle(c.id, c.audio)}>
                 <Icon name={on ? 'pause' : 'play'} size={16} /><span>{on ? t('map.pause') : t('map.play')}</span>

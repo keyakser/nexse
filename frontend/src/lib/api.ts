@@ -99,6 +99,7 @@ export interface Unit {
   id: string;
   official_name: string;
   official_name_latin: string;
+  names?: Record<string, string>;
   kurdish_names: { variety: string; script: string; name: string }[];
   focus: boolean;
 }
@@ -140,6 +141,7 @@ export interface UnitProps {
   id: string;
   name: string;
   name_latin: string;
+  names?: Record<string, string>;
   kurdish_names: KurdishName[];
   public: boolean;
   contributors: number;
@@ -188,11 +190,12 @@ export interface UnitDetail {
   unit: {
     id: string;
     name: string;
+    names?: Record<string, string>;
     kurdish_names: KurdishName[];
     level: 'district' | 'province';
     contributors: number;
-    province?: { id: string; name: string; kurdish_names: KurdishName[] };
-    public_districts?: { id: string; name: string; contributors: number }[];
+    province?: { id: string; name: string; names?: Record<string, string>; kurdish_names: KurdishName[] };
+    public_districts?: { id: string; name: string; names?: Record<string, string>; contributors: number }[];
   };
   prompts: MapPrompt[];
   recordings: MapRecording[];
@@ -210,7 +213,7 @@ export interface Spellings {
 }
 
 export interface SearchResult {
-  places: { id: string; name: string; level: string; public: boolean; province?: string }[];
+  places: { id: string; name: string; names?: Record<string, string>; level: string; public: boolean; province?: string }[];
   prompts: { id: number; code: string; text: string }[];
   forms: { prompt: number; form: string; recordings: number }[];
 }

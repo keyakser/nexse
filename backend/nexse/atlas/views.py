@@ -29,6 +29,7 @@ from nexse.contributions.models import Recording
 from nexse.contributions.services import audio_storage
 from nexse.core.api import ApiError, api_view
 from nexse.gazetteer.models import AdminUnit, District, NameStatus, PlaceName, Province
+from nexse.gazetteer.names import localized, unit_names
 from nexse.lib.textfold import fold
 from nexse.prompts.models import Prompt, PromptSet
 from nexse.validation.models import Transcript, VariationTag
@@ -81,6 +82,7 @@ def _names(unit: AdminUnit, names: dict[str, list[dict[str, str]]]) -> dict[str,
         "name": unit.official_name or unit.official_name_latin,
         "name_latin": unit.official_name_latin or unit.official_name,
         "kurdish_names": names.get(unit.id, []),
+        "names": localized(unit.display_names, names.get(unit.id, [])),
     }
 
 
@@ -267,6 +269,7 @@ def unit(request: HttpRequest, unit_id: str) -> dict[str, Any]:
                 {
                     "id": x.id,
                     "name": x.official_name or x.official_name_latin,
+                    "names": unit_names(x),
                     "contributors": x.approved_contributor_count,
                 }
                 for x in public_districts
@@ -370,6 +373,7 @@ def search(request: HttpRequest) -> dict[str, Any]:
         {
             "id": p.id,
             "name": p.official_name or p.official_name_latin,
+            "names": unit_names(p),
             "level": "province",
             "public": p.is_public,
         }
@@ -377,7 +381,8 @@ def search(request: HttpRequest) -> dict[str, Any]:
     ] + [
         {
             "id": d.id,
-            "name": d.official_name,
+            "name": d.official_name or d.official_name_latin,
+            "names": unit_names(d),
             "level": "district",
             "public": d.is_public,
             "province": d.province_id,
@@ -448,7 +453,9 @@ def highlight(request: HttpRequest) -> dict[str, Any]:
                     "audio": f"/api/v1/audio/{r.id}",
                     "unit": unit_id,
                     "place": (d.official_name or d.official_name_latin) if d else "",
+                    "place_names": unit_names(d) if d else {},
                     "province": c.province.official_name or c.province.official_name_latin,
+                    "province_names": unit_names(c.province),
                     "duration_ms": r.duration_ms,
                 }
             )

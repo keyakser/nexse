@@ -1,6 +1,6 @@
 // UI translations from /locales/*.json (bundled, nothing fetched at runtime).
-// Missing or [TRANSLATION_NEEDED] strings fall back to English, never to a
-// machine translation.
+// Missing or [TRANSLATION_NEEDED] strings fall back to English. kmr/ckb/zza/ar/fa
+// are machine drafts awaiting native review (locales/README.md, ADR 0009).
 import en from '../../../locales/en.json';
 
 export const PLACEHOLDER = '[TRANSLATION_NEEDED]';
@@ -59,4 +59,9 @@ export async function setLang(lang: Lang): Promise<void> {
 
 export function initI18n(): Promise<void> {
   return setLang(initial());
+}
+
+/** A place's name in the UI language (Wikidata / accepted Kurdish names), else its official name. */
+export function placeName(u: { name?: string; names?: Record<string, string> } | null | undefined, fallback = ''): string {
+  return u?.names?.[i18n.lang] || u?.name || fallback;
 }

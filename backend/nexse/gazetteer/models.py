@@ -80,6 +80,10 @@ class AdminUnit(models.Model):
     official_name_latin = models.CharField(max_length=200)
     source_code = models.CharField(max_length=32, blank=True, help_text="e.g. ISO 3166-2")
     source_ref = models.CharField(max_length=64, blank=True, help_text="Source feature id")
+    # Display names in non-Kurdish UI languages ({"tr": ..., "en": ..., "ar": ..., "fa": ...}),
+    # taken from existing Wikidata labels. Kurdish names live in PlaceName.
+    display_names = models.JSONField(default=dict, blank=True)
+    wikidata_id = models.CharField(max_length=16, blank=True)
     geom = gis.MultiPolygonField(srid=4326)
     geom_web = gis.MultiPolygonField(srid=4326, help_text="Topology-preserving simplification")
     centroid = gis.PointField(srid=4326, help_text="Point on surface, for markers")
@@ -105,6 +109,7 @@ class AdminUnit(models.Model):
     def refresh_search_text(self) -> None:
         names = [self.official_name, self.official_name_latin]
         names += [n.name for n in self.names.all()]  # type: ignore[attr-defined]
+        names += list((self.display_names or {}).values())
         self.search_text = " | ".join(fold(n) for n in names if n)
 
 
@@ -148,6 +153,7 @@ class NameSource(models.TextChoices):
     OSM = "osm", "OpenStreetMap"
     TEAM = "team", "Project team list"
     MODERATOR = "moderator", "Moderator"
+    WIKIDATA = "wikidata", "Wikidata"
 
 
 class NameStatus(models.TextChoices):

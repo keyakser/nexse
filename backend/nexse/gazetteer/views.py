@@ -12,6 +12,7 @@ from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404
 
 from nexse.gazetteer.models import AdminUnit, Country, District, NameStatus, PlaceName, Province
+from nexse.gazetteer.names import localized
 from nexse.lib.textfold import fold
 
 MAX_RESULTS = 100
@@ -30,6 +31,7 @@ def _unit(unit: AdminUnit) -> dict[str, object]:
         "official_name": unit.official_name,
         "official_name_latin": unit.official_name_latin,
         "kurdish_names": _names(unit),
+        "names": localized(unit.display_names, _names(unit)),
         "focus": unit.is_focus,
     }
 
