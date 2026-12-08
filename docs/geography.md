@@ -123,8 +123,11 @@ appear in the admin's **"missing Kurdish name"** queue.
 `import_wikidata_names` also stores the unit's Wikidata labels in Turkish,
 English, Arabic and Persian (`AdminUnit.display_names`, with `wikidata_id`). The
 map shows a place in the visitor's UI language: those labels for tr/en/ar/fa,
-the accepted Kurdish name for kmr/ckb/zza, and otherwise the official name. Only
-fixed admin words ("District", "ili", "محافظة" …) are trimmed from labels.
+the accepted Kurdish name for kmr/ckb/zza. If there is no name in the UI
+language, the Kurmanji name is shown, and the official name only when there is
+no Kurmanji name either. Only
+fixed admin words ("District", "ili", "محافظة" …) and bracketed notes ("(wılayet)")
+are trimmed from labels.
 
 Provinces are matched to Wikidata by name (our ISO codes from geoBoundaries are
 partly outdated), districts by name within their province. Only exact matches

@@ -215,13 +215,18 @@ _PREFIX = re.compile(
 # Kurmanji puts the name after an ezafe ("Parêzgeha Hewlêr"); the name may then
 # be inflected ("Parêzgeha Mêrdînê"), so the prefix is only dropped when the
 # remainder does not end like an oblique form.
-_KMR_PREFIX = re.compile(r"^\s*(parêzgeha|navçeya|qezaya|herêma)\s+(.+)$", re.I)
+_KMR_PREFIX = re.compile(r"^\s*(parêzgeha|navçeya|qezaya|herêma|wılayetê|wilayetê)\s+(.+)$", re.I)
+# Disambiguation in brackets ("Rıha (wılayet)", "Duhok (bajar)").
+_BRACKET = re.compile(r"\s*\([^)]*\)\s*$")
 
 
 def clean(label: str) -> str:
-    out = _PREFIX.sub("", _SUFFIX.sub("", label.strip())).strip()
+    out = _PREFIX.sub("", _SUFFIX.sub("", _BRACKET.sub("", label.strip()))).strip()
     m = _KMR_PREFIX.match(out)
-    if m and not re.search(r"(ê|î|yê|ya)$", m.group(2)):
+    # Oblique endings: Kurmanji -ê/-î/-yê/-ya, Zazaki (after "wılayetê") also -i/-ı/-e.
+    zazaki = m is not None and m.group(1).lower() in ("wılayetê", "wilayetê")
+    oblique = r"(ê|î|yê|ya|i|ı|e)$" if zazaki else r"(ê|î|yê|ya)$"
+    if m and not re.search(oblique, m.group(2)):
         out = m.group(2)
     return out or label.strip()
 

@@ -1,6 +1,6 @@
 # Runtime dependencies. All free software, none of them phones home.
 Django>=5.2,<5.3
-djangorestframework>=3.15,<3.17
+djangorestframework>=3.18.2,<3.19
 psycopg[binary]>=3.2,<4
 celery>=5.4,<6
 redis>=5,<7

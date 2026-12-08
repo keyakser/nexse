@@ -15,7 +15,7 @@
   let seq = 0;
 
   function display(u: Unit): string {
-    const own = u.names?.[i18n.lang];
+    const own = u.names?.[i18n.lang] || u.names?.kmr;
     const name = u.official_name || u.official_name_latin;
     if (own && own !== name) return `${own} (${name})`;
     const latin = u.official_name_latin && u.official_name_latin !== name ? ` ${u.official_name_latin}` : '';

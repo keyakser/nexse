@@ -71,7 +71,8 @@ jobs:
       - name: Build frontend + Caddy image
         run: docker build -f frontend/Dockerfile -t nexse-frontend .
       - name: Validate compose file
-        run: POSTGRES_PASSWORD=x docker compose config -q
+        # .env holds the operator's secrets and is never committed; use the example.
+        run: cp .env.example .env && POSTGRES_PASSWORD=x docker compose config -q
 
   frontend:
     runs-on: ubuntu-24.04

@@ -61,7 +61,17 @@ export function initI18n(): Promise<void> {
   return setLang(initial());
 }
 
-/** A place's name in the UI language (Wikidata / accepted Kurdish names), else its official name. */
+/** A place's name in the UI language; else its Kurmanji name; else its official name. */
 export function placeName(u: { name?: string; names?: Record<string, string> } | null | undefined, fallback = ''): string {
-  return u?.names?.[i18n.lang] || u?.name || fallback;
+  return u?.names?.[i18n.lang] || u?.names?.kmr || u?.name || fallback;
+}
+
+/** Other names of a place (official name, Kurdish names), without the one shown. */
+export function otherNames(
+  u: { name?: string; names?: Record<string, string>; kurdish_names?: { name: string }[] } | null | undefined,
+): string {
+  if (!u) return '';
+  const shown = placeName(u);
+  const all = [u.name ?? '', ...(u.kurdish_names ?? []).map((n) => n.name)];
+  return [...new Set(all)].filter((n) => n && n !== shown).join(' / ');
 }

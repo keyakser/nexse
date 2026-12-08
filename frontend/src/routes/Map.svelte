@@ -3,10 +3,10 @@
   import maplibregl, { type GeoJSONSource, type Map as MLMap, type StyleSpecification } from 'maplibre-gl';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import {
-    api, ApiError, type FC, type KurdishName, type MapPrompt, type MapStats, type SearchResult,
+    api, ApiError, type FC, type MapPrompt, type MapStats, type SearchResult,
     type Spellings, type UnitDetail, type WordMap,
   } from '../lib/api';
-  import { i18n, pick, placeName, t } from '../lib/i18n.svelte';
+  import { i18n, otherNames, pick, placeName, t } from '../lib/i18n.svelte';
   import { cssVar, isDark } from '../lib/theme.svelte';
   import UnitPanel from '../components/UnitPanel.svelte';
 
@@ -46,11 +46,6 @@
     (provinces?.features ?? []).filter((f) => f.properties.public).map((f) => f.properties)
       .sort((a, b) => a.name_latin.localeCompare(b.name_latin)),
   );
-
-  function kurdish(names: KurdishName[], official: string): string {
-    const k = names.map((n) => n.name).filter((n) => n !== official);
-    return k.join(' / ');
-  }
 
   function setUrl() {
     if (!map) return; // keep the initial URL until the map has restored it
@@ -223,6 +218,12 @@
   }
 
   // --- labels ----------------------------------------------------------------
+  // Redraw the HTML labels when the UI language changes.
+  $effect(() => {
+    void i18n.lang;
+    untrack(() => { if (map?.getLayer('province-fill')) renderLabels(); });
+  });
+
   function renderLabels() {
     markers.forEach((m) => m.remove());
     markers = [];
@@ -234,9 +235,7 @@
       el.className = 'map-label' + (p.public ? ' public' : '');
       el.type = 'button';
       el.tabIndex = -1; // the list below is the keyboard route
-      const own = placeName(p);
-      const k = own === p.name ? kurdish(p.kurdish_names, p.name) : '';
-      el.textContent = k ? `${own} · ${k}` : own;
+      el.textContent = placeName(p);
       if (p.public) el.addEventListener('click', () => void selectUnit(p.id));
       markers.push(new maplibregl.Marker({ element: el }).setLngLat(p.centroid).addTo(map));
     }
@@ -385,7 +384,7 @@
         <button class="secondary" onclick={endCompare}>{t('map.compare_end')}</button>
       {:else if selected}
         <h1 id="panel-heading" tabindex="-1">{placeName(selected.unit)}</h1>
-        {#if kurdish(selected.unit.kurdish_names, selected.unit.name)}<p class="kn" dir="auto">{kurdish(selected.unit.kurdish_names, selected.unit.name)}</p>{/if}
+        {#if otherNames(selected.unit)}<p class="kn" dir="auto">{otherNames(selected.unit)}</p>{/if}
         <p class="muted">
           {#if selected.unit.province}{placeName(selected.unit.province)} · {/if}{t('map.contributors', { n: selected.unit.contributors })}
         </p>

@@ -16,6 +16,9 @@ def test_clean_strips_admin_words_only():
     # An inflected name after the ezafe stays whole.
     assert wd.clean("Parêzgeha Mêrdînê") == "Parêzgeha Mêrdînê"
     assert wd.clean("District") == "District"
+    assert wd.clean("Rıha (wılayet)") == "Rıha"
+    assert wd.clean("Wılayetê Çoligi") == "Wılayetê Çoligi"  # oblique: kept whole
+    assert wd.clean("Wılayetê Dêrsım") == "Dêrsım"
 
 
 def test_norm_and_iso():
