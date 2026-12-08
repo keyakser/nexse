@@ -11,7 +11,7 @@
 
   // Okabe–Ito: distinguishable with common colour-vision deficiencies.
   const PALETTE = ['#0072B2', '#E69F00', '#009E73', '#CC79A7', '#56B4E9', '#D55E00', '#F0E442', '#000000'];
-  const HIDDEN_FILL = '#e0d3bd';
+  const HIDDEN_FILL = '#e3e3e3';
   const TAGS = ['phonological', 'lexical', 'morphological', 'syntactic', 'orthographic'];
 
   let container: HTMLDivElement;
@@ -37,7 +37,7 @@
   let wordmap = $state<WordMap | null>(null);
   let spellings = $state<Spellings | null>(null);
 
-  let query = $state('');
+  let query = $state(initial.get('q') ?? '');
   let results = $state<SearchResult | null>(null);
 
   const publicProvinces = $derived(
@@ -173,11 +173,11 @@
 
   function choropleth() {
     return ['case', ['get', 'public'],
-      ['interpolate', ['linear'], ['get', 'contributors'], 3, '#e7b9a8', 30, '#7c2c22'], HIDDEN_FILL] as never;
+      ['interpolate', ['linear'], ['get', 'contributors'], 3, '#ffc9ae', 30, '#e2470f'], HIDDEN_FILL] as never;
   }
   function districtChoropleth() {
     return ['case', ['get', 'public'],
-      ['interpolate', ['linear'], ['get', 'contributors'], 3, '#d9917c', 20, '#6a241c'], 'rgba(0,0,0,0)'] as never;
+      ['interpolate', ['linear'], ['get', 'contributors'], 3, '#ffa47a', 20, '#c63c0b'], 'rgba(0,0,0,0)'] as never;
   }
 
   $effect(() => {
@@ -238,7 +238,7 @@
       const style: StyleSpecification | string = stats.basemap_style_url || {
         version: 8,
         sources: {},
-        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#ebe1d0' } }],
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#f2f2f2' } }],
       };
       map = new maplibregl.Map({
         container,
@@ -259,12 +259,12 @@
         map.addSource('districts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
         map.addSource('kri', { type: 'geojson', data: new URL('/api/v1/map/kri', location.origin).href });
         map.addLayer({ id: 'province-fill', type: 'fill', source: 'provinces', paint: { 'fill-color': choropleth(), 'fill-opacity': 0.85 } });
-        map.addLayer({ id: 'province-line', type: 'line', source: 'provinces', paint: { 'line-color': '#fffaf2', 'line-width': 1 } });
+        map.addLayer({ id: 'province-line', type: 'line', source: 'provinces', paint: { 'line-color': '#ffffff', 'line-width': 1 } });
         map.addLayer({ id: 'district-fill', type: 'fill', source: 'districts', paint: { 'fill-color': districtChoropleth(), 'fill-opacity': 0.9 } });
-        map.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': '#fffaf2', 'line-width': 0.6 } });
-        map.addLayer({ id: 'province-selected', type: 'line', source: 'provinces', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': '#2f4a62', 'line-width': 3 } });
-        map.addLayer({ id: 'district-selected', type: 'line', source: 'districts', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': '#2f4a62', 'line-width': 3 } });
-        map.addLayer({ id: 'kri-line', type: 'line', source: 'kri', layout: { visibility: 'none' }, paint: { 'line-color': '#2b211c', 'line-width': 2, 'line-dasharray': [2, 2] } });
+        map.addLayer({ id: 'district-line', type: 'line', source: 'districts', paint: { 'line-color': '#ffffff', 'line-width': 0.6 } });
+        map.addLayer({ id: 'province-selected', type: 'line', source: 'provinces', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': '#161616', 'line-width': 3 } });
+        map.addLayer({ id: 'district-selected', type: 'line', source: 'districts', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'line-color': '#161616', 'line-width': 3 } });
+        map.addLayer({ id: 'kri-line', type: 'line', source: 'kri', layout: { visibility: 'none' }, paint: { 'line-color': '#161616', 'line-width': 2, 'line-dasharray': [2, 2] } });
         map.on('click', (e) => {
           const hits = map!.queryRenderedFeatures(e.point, { layers: ['district-fill', 'province-fill'] });
           const d = hits.find((h) => h.layer.id === 'district-fill' && h.properties.public);
@@ -437,10 +437,10 @@
 </div>
 
 <style>
-  .layout { display: grid; grid-template-columns: 1fr minmax(20rem, 28rem); gap: 0; height: calc(100vh - 8rem); min-height: 32rem; }
-  .map { position: relative; min-height: 20rem; }
+  .layout { display: grid; grid-template-columns: 1fr minmax(20rem, 28rem); gap: 1.25rem; height: calc(100vh - 7.5rem); min-height: 32rem; }
+  .map { position: relative; min-height: 20rem; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); background: var(--white); }
   .overlay { position: absolute; inset-inline: 1rem; top: 1rem; z-index: 2; }
-  .panel { overflow-y: auto; padding: 1rem; border-inline-start: 1px solid var(--line); background: var(--bg); }
+  .panel { overflow-y: auto; padding: 1.2rem; background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
   .tabs { display: flex; gap: 0.4rem; margin-bottom: 0.8rem; }
   .search input { margin-bottom: 0.5rem; }
   .results ul, .places { list-style: none; padding: 0; margin: 0 0 0.6rem; display: grid; gap: 0.25rem; }
@@ -454,7 +454,7 @@
   .kn { font-size: 1.1rem; margin-top: -0.6rem; }
   .legend { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.85rem; color: var(--muted); margin-top: 1rem; }
   .swatch { display: inline-block; width: 1rem; height: 1rem; border-radius: 3px; vertical-align: middle; margin-inline-end: 0.3rem; }
-  .swatch.scale { background: linear-gradient(90deg, #e7b9a8, #7c2c22); width: 2.5rem; }
+  .swatch.scale { background: linear-gradient(90deg, #ffc9ae, #e2470f); width: 2.5rem; }
   .legend-list { list-style: none; padding: 0; display: grid; gap: 0.3rem; }
   table { width: 100%; border-collapse: collapse; }
   td { padding: 0.25rem 0.3rem; border-bottom: 1px solid var(--line); }

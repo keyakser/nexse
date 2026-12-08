@@ -4,7 +4,7 @@
   // deterministic (derived from `seed`), so no audio has to be decoded.
   let { seed = 'nexse', bars = 56, progress = 0, tall = false }: { seed?: string; bars?: number; progress?: number; tall?: boolean } = $props();
 
-  const DYES = ['var(--madder)', 'var(--indigo)', 'var(--ochre)', 'var(--ink-2)'];
+  const DYES = ['var(--madder)', '#cdcdcd', 'var(--ochre)', '#9b9b9b'];
 
   function rng(s: string) {
     let h = 2166136261;

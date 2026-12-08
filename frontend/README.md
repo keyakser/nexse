@@ -40,10 +40,12 @@ Vite proxies `/api` to `http://localhost:8000`. `npm run check` and
 
 ## Design system
 
-`src/app.css` holds the tokens and shared classes. The palette comes from natural
-dyes (wool paper, walnut ink, madder, indigo, ochre) and avoids political
-colour combinations and symbols. Type: Source Serif 4 (display), Noto Sans
-(text), Noto Naskh Arabic (Arabic script), all self-hosted under the SIL OFL.
-The woven waveform motif (`components/Weave.svelte`) is decorative and
-deterministic; it never decodes audio. The word map keeps the Okabe–Ito palette
+`src/app.css` holds the tokens and shared classes: a light dashboard look with a
+soft grey ground, white rounded cards, one orange accent (`--madder`, with
+`--orange-grad`) and near-black for primary actions. Type: Plus Jakarta Sans
+(Latin, incl. ê î û ç ş) and Noto Sans Arabic, both self-hosted under the SIL
+OFL. Icons are a small hand-drawn set in `components/Icon.svelte` (no icon
+dependency). `components/MiniMap.svelte` draws the landing-page map as SVG
+from the public province endpoint. The woven waveform (`components/Weave.svelte`)
+is decorative and never decodes audio. The word map keeps the Okabe–Ito palette
 for colour-vision accessibility.
