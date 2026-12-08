@@ -49,6 +49,8 @@ services:
       NEXSE_GAZETTEER_CACHE_DIR: /data/gazetteer-cache
       NEXSE_MEDIA_ROOT: /data/media
       NEXSE_STATIC_ROOT: /data/static
+      NEXSE_AUDIO_ROOT: /data/audio
+      NEXSE_UPLOAD_TMP_DIR: /data/uploads
     volumes:
       - app-data:/data
     depends_on:

@@ -99,3 +99,21 @@ class Prompt(models.Model):
 
     def __str__(self) -> str:
         return self.code
+
+
+class FreeSpeechTopic(models.Model):
+    """Suggested topic for the optional free-speech segment (from linguists)."""
+
+    prompt_set = models.ForeignKey(PromptSet, on_delete=models.CASCADE, related_name="topics")
+    code = models.CharField(max_length=64)
+    texts = models.JSONField(default=dict)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["prompt_set", "position"]
+        constraints = [
+            models.UniqueConstraint(fields=["prompt_set", "code"], name="topic_code_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return self.code

@@ -11,7 +11,7 @@ from django.db import models
 
 from nexse.contributions.models import Recording
 from nexse.lib.scripts import SCRIPT_CHOICES
-from nexse.lib.textfold import nfc
+from nexse.lib.textfold import fold, nfc
 from nexse.prompts.models import Concept, Prompt
 
 User = settings.AUTH_USER_MODEL
@@ -47,6 +47,7 @@ class Transcript(models.Model):
     language = models.CharField(max_length=8, help_text="Variety code, or tr/en for glosses")
     script = models.CharField(max_length=8, choices=SCRIPT_CHOICES, blank=True)
     text = models.TextField()
+    text_folded = models.TextField(blank=True, editable=False)
     author = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name="+")
     author_role = models.CharField(max_length=16, default="validator")
     version = models.PositiveIntegerField(default=1)
@@ -62,6 +63,7 @@ class Transcript(models.Model):
 
     def save(self, *args, **kwargs):  # type: ignore[no-untyped-def]
         self.text = nfc(self.text)
+        self.text_folded = fold(self.text)
         super().save(*args, **kwargs)
 
 

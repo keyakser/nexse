@@ -1,8 +1,22 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+
+from nexse.contributions import views as contrib
+from nexse.prompts import views as prompts
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include("nexse.core.urls")),
     path("api/v1/gazetteer/", include("nexse.gazetteer.urls")),
+    path("api/v1/prompts/session", prompts.session),
+    path("api/v1/contributions", contrib.create),
+    path("api/v1/uploads", contrib.start_upload),
+    path("api/v1/uploads/<str:upload_id>", contrib.upload),
+    path("api/v1/uploads/<str:upload_id>/complete", contrib.complete),
+    path("api/v1/suggestions", contrib.suggestion),
+    path("api/v1/withdraw", contrib.withdraw),
 ]
+# Prompt pictures (openly licensed). Audio is never served from MEDIA.
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

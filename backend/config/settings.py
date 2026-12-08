@@ -143,6 +143,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
 STATIC_ROOT = Path(env("NEXSE_STATIC_ROOT", str(REPO_DIR / "data" / "static")))
 MEDIA_ROOT = Path(env("NEXSE_MEDIA_ROOT", str(REPO_DIR / "data" / "media")))
 
@@ -201,4 +202,64 @@ LOGGING = {
         # GEOS prints a notice for every invalid source polygon it repairs.
         "django.contrib.gis": {"handlers": ["console"], "level": "ERROR", "propagate": False},
     },
+}
+
+# --- Cache (rate limiting) ----------------------------------------------------
+CACHES = {
+    "default": (
+        {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": CELERY_BROKER_URL}
+        if env("REDIS_URL")
+        else {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    )
+}
+
+# --- Email: only used to send a withdrawal link once (address never stored) ---
+EMAIL_BACKEND = env(
+    "NEXSE_EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend",
+)
+EMAIL_HOST = env("NEXSE_EMAIL_HOST", "")
+EMAIL_PORT = int(env("NEXSE_EMAIL_PORT", "587"))
+EMAIL_HOST_USER = env("NEXSE_EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = env("NEXSE_EMAIL_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("NEXSE_EMAIL_TLS", True)
+DEFAULT_FROM_EMAIL = env("NEXSE_EMAIL_FROM", NEXSE["CONTACT_EMAIL"])
+EMAIL_ENABLED = bool(EMAIL_HOST) or DEBUG
+
+# --- Audio storage: local filesystem (default) or S3-compatible -------------
+# For S3 (MinIO, Garage, an EU provider): pip install "django-storages[s3]" and
+# set NEXSE_STORAGE=s3 plus the NEXSE_S3_* variables. Data must stay in the EU
+# for the hosted instance (docs/decisions/0002).
+AUDIO_ROOT = Path(env("NEXSE_AUDIO_ROOT", str(REPO_DIR / "data" / "audio")))
+UPLOAD_TMP_DIR = Path(env("NEXSE_UPLOAD_TMP_DIR", str(REPO_DIR / "data" / "uploads")))
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "audio": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": str(AUDIO_ROOT)},
+    },
+}
+if env("NEXSE_STORAGE") == "s3":
+    STORAGES["audio"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": env("NEXSE_S3_BUCKET"),
+            "endpoint_url": env("NEXSE_S3_ENDPOINT"),
+            "region_name": env("NEXSE_S3_REGION", "eu-central-1"),
+            "access_key": env("NEXSE_S3_ACCESS_KEY"),
+            "secret_key": env("NEXSE_S3_SECRET_KEY"),
+            "default_acl": None,
+            "querystring_auth": True,
+        },
+    }
+
+AUDIO = {
+    "MAX_UPLOAD_BYTES": 25 * 1024 * 1024,
+    "CHUNK_BYTES": 1024 * 1024,
+    "FREE_SPEECH_MIN_MS": 30_000,
+    "FREE_SPEECH_MAX_MS": 180_000,
+    "UPLOAD_KEY_DAYS": 14,
 }

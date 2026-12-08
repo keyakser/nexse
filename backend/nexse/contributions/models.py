@@ -16,7 +16,7 @@ from django.db import models
 from nexse.core.models import ConsentVersion, Variety
 from nexse.gazetteer.models import Country, District, Province
 from nexse.lib.scripts import SCRIPT_CHOICES
-from nexse.lib.textfold import nfc
+from nexse.lib.textfold import fold, nfc
 from nexse.prompts.models import Concept, Prompt
 
 
@@ -55,6 +55,9 @@ class Contributor(models.Model):
 
     assisted = models.BooleanField(default=False, help_text="Recorded with a helper")
     withdrawal_token_hash = models.CharField(max_length=64, unique=True)
+    # Short-lived key the app uses to upload this contributor's recordings.
+    upload_key_hash = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    upload_key_expires_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -91,6 +94,7 @@ class Recording(models.Model):
     local_written_form = models.TextField(blank=True)
     local_written_script = models.CharField(max_length=8, choices=SCRIPT_CHOICES, blank=True)
     local_written_form_flagged = models.BooleanField(default=False)
+    local_written_form_folded = models.TextField(blank=True, editable=False)
 
     variant_group = models.ForeignKey(
         "validation.VariantGroup",
@@ -127,6 +131,9 @@ class Recording(models.Model):
 
     def save(self, *args, **kwargs):  # type: ignore[no-untyped-def]
         self.local_written_form = nfc(self.local_written_form)
+        self.local_written_form_folded = fold(self.local_written_form)
+        if "update_fields" in kwargs and kwargs["update_fields"] is not None:
+            kwargs["update_fields"] = {*kwargs["update_fields"], "local_written_form_folded"}
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
@@ -163,3 +170,27 @@ class WithdrawalTombstone(models.Model):
 
     recording_id = models.UUIDField(unique=True)
     withdrawn_at = models.DateTimeField(auto_now_add=True)
+
+
+class UploadSession(models.Model):
+    """A resumable upload of one audio file. Chunks go to a temporary file."""
+
+    class Kind(models.TextChoices):
+        PROMPT = "prompt", "Prompt"
+        FREE_SPEECH = "free_speech", "Free speech"
+        SPOKEN_CONSENT = "spoken_consent", "Spoken consent"
+        SUGGESTION = "suggestion", "Suggestion audio"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    contributor = models.ForeignKey(Contributor, on_delete=models.CASCADE, related_name="uploads")
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    # Metadata of the recording to create when the upload completes.
+    meta = models.JSONField(default=dict)
+    size = models.PositiveIntegerField()
+    sha256 = models.CharField(max_length=64)
+    received = models.PositiveIntegerField(default=0)
+    recording = models.OneToOneField(
+        Recording, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    completed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)

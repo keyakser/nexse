@@ -114,6 +114,9 @@ class Province(AdminUnit):
     superseded_by = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT, related_name="successors"
     )
+    # Cached k-anonymity result for province-level aggregates.
+    approved_contributor_count = models.PositiveIntegerField(default=0)
+    is_public = models.BooleanField(default=False)
 
     class Meta(AdminUnit.Meta):
         indexes = [
